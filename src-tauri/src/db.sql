@@ -1,11 +1,32 @@
 CREATE TABLE IF NOT EXISTS Siswa (
-    id INTEGER GENERATED ALWAYS AS PRIMARY KEY,
+    id INTEGER PRIMARY KEY,
     nama VARCHAR(50) NOT NULL CHECK (trim(nama) <> ''),
     kelas VARCHAR(20) NOT NULL DEFAULT '',
     kontak VARCHAR(20) NOT NULL DEFAULT '',
-
+    status_aktif BOOLEAN NOT NULL DEFAULT FALSE
 ) STRICT;
 
 CREATE TABLE IF NOT EXISTS Tagihan (
+    id INTEGER PRIMARY KEY
+    siswa_id INTEGER NOT NULL REFERENCES Siswa(id) ON DELETE RESTRICT,
+    keterangan TEXT NOT NULL CHECK DEFAULT '' (trim(keterangan) <> ''),
+    nominal_final INTEGER NOT NULL CHECK (nominal_final BETWEEN 1 AND 1000000),
+) STRICT;
 
-);
+CREATE TABLE IF NOT EXISTS Pembayaran (
+    id INTEGER PRIMARY KEY,
+    siswa_id INTEGER NOT NULL REFERENCES Siswa(id) ON DELETE RESTRICT,
+    tagihan_id INTEGER NOT NULL REFERENCES Tagihan(id) ON DELETE RESTRICT,
+    nominal INTEGER NOT NULL CHECK (nominal > 0),
+    catatan TEXT NOT NULL DEFAULT ''
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS Audit_Log (
+    id INTEGER PRIMARY KEY,
+    waktu TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+    aksi TEXT NOT NULL CHECK (aksi IN ('tambah', 'hapus', 'ubah')),
+    tabel TEXT NOT NULL,
+    baris_id TEXT NOT NULL,
+    data_lama TEXT, 
+    data_baru TEXT
+) STRICT;
