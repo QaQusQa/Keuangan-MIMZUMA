@@ -31,3 +31,16 @@ CREATE TABLE IF NOT EXISTS Audit_Log (
     data_lama TEXT, 
     data_baru TEXT
 ) STRICT;
+
+CREATE VIEW ringkasan_tagihan AS 
+SELECT t.*, nominal_final - dibayar AS sisa,
+CASE  
+    WHEN dibayar >= nominal_final THEN 'lunas',
+    WHEN  jatuh_tempo < date("now", "localtime") THEN 'terlambat',
+    WHEN dibayar > 0 THEN dicicil,
+    ELSE 'belum'
+END AS status
+FROM (
+    SELECT tg.id, tg.siswa_id, s.nama, s.kelas, s.status_aktif, tg.keterangan, tg.nominal_final, tg.jatuh_tempo (SELECT COALESCE(SUM(p.nominal), 0) FROM Pembayaran p WHERE p.tagihan_id = tg.id) AS dibayar 
+    FROM Tagihan tg JOIN Siswa s ON s.id = tg.siswa_id
+) t;
