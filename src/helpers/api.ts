@@ -14,9 +14,26 @@ export type InputSiswa = {
   kontak: string
 }
 
+export type Log = {
+  id: number
+  waktu: string
+  tabel: string
+  aksi: 'tambah' | 'ubah' | 'hapus'
+  data_lama: string | null
+  data_baru: string | null
+}
+
+export type DaftarLog = {
+  baris: Log[]
+  jumlah: number
+  per_halaman: number
+}
+
 export const api = {
   daftarSiswa: (cari = '') => invoke<Siswa[]>('daftar_siswa', { cari }),
   simpanSiswa: (data: InputSiswa) => invoke<number>('simpan_siswa', { data }),
   setSiswaAktif: (id: number, status: boolean) =>
-    invoke<void>('set_siswa_aktif', { id, status })
+    invoke<void>('set_siswa_aktif', { id, status }),
+  daftarLog: (tabel: string, aksi: string, halaman: number) =>
+    invoke<DaftarLog>('daftar_log', { tabel, aksi, halaman })
 }
