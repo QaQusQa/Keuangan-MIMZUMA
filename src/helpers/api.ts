@@ -29,6 +29,58 @@ export type DaftarLog = {
   per_halaman: number
 }
 
+export type statusTagihan =
+  | 'belum'
+  | 'dicicil'
+  | 'lunas'
+  | 'keringanan'
+  | 'terlambat'
+
+export type Tagihan = {
+  id: number
+  siswa_id: number
+  nama: string
+  kelas: string
+  kontak: string
+  status_aktif: boolean
+  keterangan: string
+  nominal_final: number
+  jatuh_tempo: string
+  sisa: number
+  status: statusTagihan
+}
+
+export type InputTagihan = {
+  id: number | null
+  siswa_id: number
+  keterangan: string
+  nominal_final: number
+  jatuh_tempo: string
+}
+
+export type KolomUrut =
+  | 'nama'
+  | 'jatuh_tempo'
+  | 'nominal_final'
+  | 'dibayar'
+  | 'sisa'
+
+export type FilterTagihan = {
+  cari: string
+  status: string
+  urut: KolomUrut
+  menurun: boolean
+  halaman: number
+}
+
+export type DaftarTagihan = {
+  baris: Tagihan[]
+  jumlah: number
+  total_tagihan: number
+  total_dibayar: number
+  per_halaman: number
+}
+
 export const api = {
   daftarSiswa: (cari = '') => invoke<Siswa[]>('daftar_siswa', { cari }),
   simpanSiswa: (data: InputSiswa) => invoke<number>('simpan_siswa', { data }),
@@ -36,4 +88,5 @@ export const api = {
     invoke<void>('set_siswa_aktif', { id, status }),
   daftarLog: (tabel: string, aksi: string, halaman: number) =>
     invoke<DaftarLog>('daftar_log', { tabel, aksi, halaman })
+  //   daftarTagihan : () =>
 }

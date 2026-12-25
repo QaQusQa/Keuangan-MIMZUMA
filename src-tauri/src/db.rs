@@ -38,9 +38,42 @@ pub struct InputSiswa {
 pub struct Tagihan {
     id: i64,
     siswa_id: i64,
-    nominal: i64,
+    nama: String,
+    kelas: String,
+    kontak: String,
+    status_aktif: bool,
+    keterangan: String,
+    nominal_final: i64,
+    jatuh_tempo: String,
     sisa: i64,
     status: String,
+}
+
+#[derive(Deserialize)]
+pub struct InputTagihan {
+    id: Option<i64>,
+    siswa_id: i64,
+    keterangan: String,
+    nominal_final: i64,
+    jatuh_tempo: String,
+}
+
+#[derive(Serialize)]
+pub struct DaftarTagihan {
+    baris: Vec<Tagihan>,
+    jumlah: i64,
+    total_tagihan: i64,
+    total_dibayar: i64,
+    per_halaman: i64,
+}
+
+#[derive(Deserialize)]
+pub struct FilterTagihan {
+    cari: String,
+    status: String,
+    urut: String,
+    menurun: bool,
+    halaman: i64,
 }
 
 #[derive(Serialize)]
@@ -228,6 +261,11 @@ pub fn daftar_log(db: &Connection, tabel: &str, aksi: &str, halaman: i64) -> Has
         per_halaman: PER_HALAMAN,
     })
 }
+
+// Punya Tagihan
+const TAGIHAN: &str = "id, siswa_id, keterangan, nominal_final, jatuh_tempo";
+
+pub fn daftar_tagihan(db: &Connection, id: i64) -> Hasil<DaftarTagihan> {}
 
 #[cfg(test)]
 #[path = "db_test.rs"]

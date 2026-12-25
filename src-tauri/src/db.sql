@@ -10,12 +10,12 @@ CREATE TABLE IF NOT EXISTS Tagihan (
     id INTEGER PRIMARY KEY,
     siswa_id INTEGER NOT NULL REFERENCES Siswa(id) ON DELETE RESTRICT,
     keterangan TEXT NOT NULL CHECK (trim(keterangan) <> ''),
-    nominal_final INTEGER NOT NULL CHECK (nominal_final BETWEEN 1 AND 1000000)
+    nominal_final INTEGER NOT NULL CHECK (nominal_final BETWEEN 1 AND 1000000),
+    jatuh_tempo TEXT NOT NULL CHECK (jatuh_tempo is date(jatuh_tempo))
 ) STRICT;
 
 CREATE TABLE IF NOT EXISTS Pembayaran (
     id INTEGER PRIMARY KEY,
-    siswa_id INTEGER NOT NULL REFERENCES Siswa(id) ON DELETE RESTRICT,
     tagihan_id INTEGER NOT NULL REFERENCES Tagihan(id) ON DELETE RESTRICT,
     tanggal TEXT NOT NULL CHECK (tanggal IS date(tanggal)),
     nominal INTEGER NOT NULL CHECK (nominal > 0),
