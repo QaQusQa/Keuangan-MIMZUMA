@@ -21,6 +21,20 @@ impl Db {
 // fn greet(name: &str) -> String {
 //     format!("Hello, {}! You've been greeted from Rust!", name)
 // }
+#[tauri::command(async)]
+fn daftar_siswa(db: State<Db>, cari: String) -> Hasil<Vec<Siswa>> {
+    db::daftar_siswa(&db.ambil(), &cari)
+}
+
+#[tauri::command(async)]
+fn simpan_siswa(db: State<Db>, data: InputSiswa) -> Hasil<i64> {
+    db::simpan_siswa(&db.ambil(), &data)
+}
+
+#[tauri::command(async)]
+fn set_siswa_aktif(db: State<Db>, id: i64, status: bool) -> Hasil<()> {
+    db::set_siswa_aktif(&db.ambil(), id, status)
+}
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -38,7 +52,11 @@ pub fn run() {
             )?)));
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![])
+        .invoke_handler(tauri::generate_handler![
+            daftar_siswa,
+            simpan_siswa,
+            set_siswa_aktif
+        ])
         .run(tauri::generate_context!())
         .expect("Aplikasi gagal dijalankan");
 }

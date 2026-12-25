@@ -1,11 +1,11 @@
-use rusqlite::{Connection, TransactionBehavior};
+use rusqlite::{Connection, Result, Row, TransactionBehavior, params};
 use serde::{Deserialize, Serialize};
 use serde_json::to_string;
 use std::path::Path;
 
 use crate::db;
 
-type Hasil<T> = Result<T, String>;
+pub type Hasil<T> = Result<T, String>;
 
 fn galat(e: rusqlite::Error) -> String {
     match e {
@@ -22,6 +22,14 @@ pub struct Siswa {
     kelas: String,
     kontak: String,
     status_aktif: bool,
+}
+
+#[derive(Deserialize)]
+pub struct InputSiswa {
+    pub id: Option<i64>,
+    pub nama: String,
+    pub kelas: String,
+    pub kontak: String,
 }
 
 #[derive(Serialize)]
@@ -81,6 +89,89 @@ pub fn siapkanDatabase(mut db: Connection) -> Hasil<Connection> {
     txx.commit().map_err(galat)?;
     // pretty_sqlite::print_table(&db, "Siswa").map_err(|e| e.to_string())?;
     Ok(db)
+}
+// Fungsi umum
+fn data_wajib(isi: &str, nama: &str) -> Hasil<String> {
+    match isi.trim() {
+        "" => Err(format!("{nama} wajib ada!!")),
+        teks => Ok(teks.to_string()),
+    }
+}
+
+fn cek_baris_db(jumlah_baris: usize) -> Hasil<()> {
+    if jumlah_baris == 0 {
+        return Err("Data tidak ditemukan".into());
+    }
+    Ok(())
+}
+
+fn cek_full_tabel<T>(
+    db: &Connection,
+    sql: &str,
+    p: impl rusqlite::Params,
+    data: fn(&Row) -> rusqlite::Result<T>,
+) -> Hasil<Vec<T>> {
+    let mut st = db.prepare_cached(sql).map_err(galat)?;
+    let baris = st.query_map(p, data).map_err(galat)?;
+    baris.collect::<rusqlite::Result<_>>().map_err(galat)
+}
+
+// Punya Siswa
+
+pub fn simpan_siswa(db: &Connection, s: &InputSiswa) -> Hasil<i64> {
+    let nama = data_wajib(&s.nama, "Nama")?;
+    let (kontak, kelas) = (s.kontak.trim(), s.kelas.trim());
+    match s.id {
+        Some(id) => {
+            let n = db
+                .execute(
+                    "UPDATE Siswa SET nama = ?2, kelas = ?3, kontak = ?4 WHERE id = ?1",
+                    params![id, nama, kelas, kontak],
+                )
+                .map_err(galat)?;
+            cek_baris_db(n)?;
+            Ok(id)
+        }
+        None => {
+            db.execute(
+                "
+            INSERT INTO Siswa(nama, kelas, kontak) VALUES(?1, ?2, ?3)
+            ",
+                params![nama, kelas, kontak],
+            )
+            .map_err(galat)?;
+            Ok(db.last_insert_rowid())
+        }
+    }
+}
+
+pub fn daftar_siswa(db: &Connection, cari: &str) -> Hasil<Vec<Siswa>> {
+    cek_full_tabel(
+        db,
+        "
+        SELECT FROM Siswa WHERE nama LIKE ?1
+    ",
+        [cari],
+        |r| {
+            Ok(Siswa {
+                id: (r.get(0))?,
+                nama: (r.get(1))?,
+                kelas: (r.get(2))?,
+                kontak: (r.get(3))?,
+                status_aktif: (r.get(4))?,
+            })
+        },
+    )
+}
+
+pub fn set_siswa_aktif(db: &Connection, id: i64, status: bool) -> Hasil<()> {
+    let n = db
+        .execute(
+            "UPDATE Siswa SET status_aktif = ?2 WHERE id = ?1",
+            params![id, status],
+        )
+        .map_err(galat)?;
+    cek_baris_db(n)
 }
 
 #[cfg(test)]
