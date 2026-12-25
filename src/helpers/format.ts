@@ -16,7 +16,13 @@ function ubahTanggalLokal(d = new Date()): string {
   return `${d.getFullYear()}-${dua(d.getMonth())}-${dua(d.getDate())}`
 }
 
+function bacaDariRupiah(teks: string): number | null {
+  const isi = teks.trim().replace(/^rp\.?\s*/i, '')
+  if (!/^(\d+|\d{1,3}(\.\d{3})+)$/.test(isi)) return null
+  return Number(isi.replace('.', ''))
+}
+
 const tanggal = (iso: string) => tanggalPendek.format(new Date(iso + 'T00:00'))
 const waktu = (iso: string) => waktuLengkap.format(new Date(iso))
 
-export { ubahKeRupiah, ubahTanggalLokal, tanggal, waktu }
+export { ubahKeRupiah, ubahTanggalLokal, bacaDariRupiah, tanggal, waktu }
