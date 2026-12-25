@@ -1,6 +1,9 @@
 use rusqlite::{Connection, TransactionBehavior};
 use serde::{Deserialize, Serialize};
+use serde_json::to_string;
 use std::path::Path;
+
+use crate::db;
 
 type Hasil<T> = Result<T, String>;
 
@@ -55,7 +58,7 @@ pub fn bukaDatabase(path: &Path) -> Hasil<Connection> {
 pub fn siapkanDatabase(mut db: Connection) -> Hasil<Connection> {
     db.execute_batch(
         "
-        PRAGMA journal_mode = WAL, PRAGMA foreign_keys = ON, PRAGMA synchronous = FULL
+        PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA synchronous = FULL;
     ",
     )
     .map_err(galat)?;
@@ -72,10 +75,11 @@ pub fn siapkanDatabase(mut db: Connection) -> Hasil<Connection> {
             txx.execute_batch("PRAGMA user_version = 1")
                 .map_err(galat)?;
         }
-        _ => return  Err("Database dibuat aplikasi lain".into()),
+        _ => return Err("Database dibuat aplikasi lain".into()),
     }
 
     txx.commit().map_err(galat)?;
+    // pretty_sqlite::print_table(&db, "Siswa").map_err(|e| e.to_string())?;
     Ok(db)
 }
 

@@ -1,22 +1,23 @@
 CREATE TABLE IF NOT EXISTS Siswa (
     id INTEGER PRIMARY KEY,
-    nama VARCHAR(50) NOT NULL CHECK (trim(nama) <> ''),
-    kelas VARCHAR(20) NOT NULL DEFAULT '',
-    kontak VARCHAR(20) NOT NULL DEFAULT '',
-    status_aktif BOOLEAN NOT NULL DEFAULT FALSE
+    nama TEXT NOT NULL CHECK (trim(nama) <> ''),
+    kelas TEXT NOT NULL DEFAULT '',
+    kontak TEXT NOT NULL DEFAULT '',
+    status_aktif INTEGER NOT NULL DEFAULT 1 CHECK (status_aktif IN (0, 1))
 ) STRICT;
 
 CREATE TABLE IF NOT EXISTS Tagihan (
-    id INTEGER PRIMARY KEY
+    id INTEGER PRIMARY KEY,
     siswa_id INTEGER NOT NULL REFERENCES Siswa(id) ON DELETE RESTRICT,
-    keterangan TEXT NOT NULL CHECK DEFAULT '' (trim(keterangan) <> ''),
-    nominal_final INTEGER NOT NULL CHECK (nominal_final BETWEEN 1 AND 1000000),
+    keterangan TEXT NOT NULL CHECK (trim(keterangan) <> ''),
+    nominal_final INTEGER NOT NULL CHECK (nominal_final BETWEEN 1 AND 1000000)
 ) STRICT;
 
 CREATE TABLE IF NOT EXISTS Pembayaran (
     id INTEGER PRIMARY KEY,
     siswa_id INTEGER NOT NULL REFERENCES Siswa(id) ON DELETE RESTRICT,
     tagihan_id INTEGER NOT NULL REFERENCES Tagihan(id) ON DELETE RESTRICT,
+    tanggal TEXT NOT NULL CHECK (tanggal IS date(tanggal)),
     nominal INTEGER NOT NULL CHECK (nominal > 0),
     catatan TEXT NOT NULL DEFAULT ''
 ) STRICT;
