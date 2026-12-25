@@ -5,6 +5,8 @@ use std::path::Path;
 
 use crate::db;
 
+pub const PER_HALAMAN: i64 = 50;
+
 pub type Hasil<T> = Result<T, String>;
 
 fn galat(e: rusqlite::Error) -> String {
@@ -55,9 +57,18 @@ pub struct Log {
     waktu: String,
     aksi: String,
     tabel: String,
-    data_lama: String,
-    data_baru: String,
+    data_lama: Option<String>,
+    data_baru: Option<String>,
 }
+
+#[derive(Serialize)]
+pub struct Daftar_Log {
+    baris: Vec<Log>,
+    jumlah: i64,
+    per_halaman: i64,
+}
+
+// Database
 
 pub fn bukaDatabase(path: &Path) -> Hasil<Connection> {
     siapkanDatabase(Connection::open(path).map_err(galat)?)
@@ -176,6 +187,46 @@ pub fn set_siswa_aktif(db: &Connection, id: i64, status: bool) -> Hasil<()> {
         )
         .map_err(galat)?;
     cek_baris_db(n)
+}
+
+// Punya Log
+
+pub fn daftar_log(db: &Connection, tabel: &str, aksi: &str, halaman: i64) -> Hasil<Daftar_Log> {
+    const SARING: &str = "FROM Audit_Log WHERE (?1 = '' OR tabel = ?1) AND (?2 = '' OR aksi = ?2)";
+    let baris = cek_full_tabel(
+        db,
+        &format!(
+            "SELECT id, waktu, aksi, tabel, data_lama, data_baru {SARING} ORDER BY id LIMIT ?3 OFFSET ?4"
+        ),
+        params![
+            tabel,
+            aksi,
+            PER_HALAMAN,
+            halaman.max(0).saturating_mul(PER_HALAMAN)
+        ],
+        |r| {
+            Ok(Log {
+                id: r.get(0)?,
+                waktu: r.get(1)?,
+                aksi: r.get(2)?,
+                tabel: r.get(3)?,
+                data_lama: r.get(4)?,
+                data_baru: r.get(5)?,
+            })
+        },
+    )?;
+    let jumlah = db
+        .query_row(
+            &format!("SELECT COUNT(*) {SARING}"),
+            params![tabel, aksi],
+            |r| r.get(0),
+        )
+        .map_err(galat)?;
+    Ok(Daftar_Log {
+        baris,
+        jumlah,
+        per_halaman: PER_HALAMAN,
+    })
 }
 
 #[cfg(test)]

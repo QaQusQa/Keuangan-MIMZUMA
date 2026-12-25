@@ -36,6 +36,11 @@ fn set_siswa_aktif(db: State<Db>, id: i64, status: bool) -> Hasil<()> {
     db::set_siswa_aktif(&db.ambil(), id, status)
 }
 
+#[tauri::command(async)]
+fn daftar_log(db: State<Db>, tabel: String, aksi: String, halaman: i64) -> Hasil<Daftar_Log> {
+    db::daftar_log(&db.ambil(), &tabel, &aksi, halaman)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -55,7 +60,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             daftar_siswa,
             simpan_siswa,
-            set_siswa_aktif
+            set_siswa_aktif,
+            daftar_log
         ])
         .run(tauri::generate_context!())
         .expect("Aplikasi gagal dijalankan");
