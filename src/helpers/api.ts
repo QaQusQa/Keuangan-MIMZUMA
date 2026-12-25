@@ -5,7 +5,7 @@ export type Siswa = {
   nama: string
   kelas: string
   kontak: string
-  status: boolean
+  status_aktif: boolean
 }
 export type InputSiswa = {
   id: number | null

@@ -1,1 +1,25 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+
+:root {
+  color-scheme: light;
+  --kertas: #ffffff;
+  --latar: #f2f5f4;
+  --garis: #d9e1de;
+  --tinta: #17231f;
+  --redup: #586862;
+  --hijau: #0f5c4d;
+  --hijau-muda: #e2efeb;
+  --kuning: #8a5200;
+  --kuning-muda: #fdf0d9;
+  --merah: #a92a20;
+  --merah-muda: #fbe7e4;
+  --biru: #1f5a92;
+  --biru-muda: #e4eef8;
+  font:
+    14px/1.45 'Segoe UI Variable Text',
+    'Segoe UI',
+    system-ui,
+    sans-serif;
+  color: var(--tinta);
+  background: var(--latar);
+}

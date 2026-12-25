@@ -116,6 +116,10 @@ fn cek_full_tabel<T>(
     baris.collect::<rusqlite::Result<_>>().map_err(galat)
 }
 
+fn cek_pola(cari: &str) -> String {
+    format!("%{cari}%")
+}
+
 // Punya Siswa
 
 pub fn simpan_siswa(db: &Connection, s: &InputSiswa) -> Hasil<i64> {
@@ -149,9 +153,9 @@ pub fn daftar_siswa(db: &Connection, cari: &str) -> Hasil<Vec<Siswa>> {
     cek_full_tabel(
         db,
         "
-        SELECT FROM Siswa WHERE nama LIKE ?1
+        SELECT id, nama, kelas, kontak, status_aktif FROM Siswa WHERE nama LIKE ?1 OR kelas LIKE ?1 ORDER BY nama DESC;
     ",
-        [cari],
+        [cek_pola(cari)],
         |r| {
             Ok(Siswa {
                 id: (r.get(0))?,
