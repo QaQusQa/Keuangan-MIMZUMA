@@ -6,6 +6,7 @@ use std::path::Path;
 use crate::db;
 
 pub const PER_HALAMAN: i64 = 50;
+pub const NOMINAL_MAKS: i64 = 1000000;
 
 pub type Hasil<T> = Result<T, String>;
 
@@ -164,6 +165,28 @@ fn cek_pola(cari: &str) -> String {
     format!("%{cari}%")
 }
 
+fn cek_nominal(i: i64) -> Hasil<()> {
+    match i {
+        ..0 => Err("Nominal harus lebih besar dari 0".into()),
+        1..=NOMINAL_MAKS => Ok(()),
+        _ => Err("Nominal maksimal 1.000.000, 00".into()),
+    }
+}
+
+fn cek_tanggal(db: &Connection, tanggal: &str, nanti_boleh: bool) -> Hasil<()> {
+    let (sah, nanti): (bool, bool) = db
+        .query_row("", [tanggal], |r| Ok((r.get(0)?, r.get(1)?)))
+        .map_err(galat)?;
+    if !sah {
+        return Err("Tanggal tidak valid".into());
+    }
+    if nanti && !nanti_boleh {
+        return Err("Tanggal bayar tidak boleh setelah hari ini".into());
+    }
+
+    Ok(())
+}
+
 // Punya Siswa
 
 pub fn simpan_siswa(db: &Connection, s: &InputSiswa) -> Hasil<i64> {
@@ -263,9 +286,78 @@ pub fn daftar_log(db: &Connection, tabel: &str, aksi: &str, halaman: i64) -> Has
 }
 
 // Punya Tagihan
-const TAGIHAN: &str = "id, siswa_id, keterangan, nominal_final, jatuh_tempo";
+const TAGIHAN: &str = "id, siswa_id, keterangan, nominal_final, jatuh_tempo, dibayar, sisa";
 
-pub fn daftar_tagihan(db: &Connection, id: i64) -> Hasil<DaftarTagihan> {}
+fn baca_tagihan(r: &Row) -> rusqlite::Result<Tagihan> {
+    Ok(Tagihan {
+        id: (r.get(0))?,
+        siswa_id: (r.get(1))?,
+        nama: (r.get(2))?,
+        kelas: (r.get(3))?,
+        kontak: (r.get(4))?,
+        status_aktif: (r.get(5))?,
+        keterangan: (r.get(6))?,
+        nominal_final: (r.get(7))?,
+        jatuh_tempo: (r.get(8))?,
+        sisa: (r.get(9))?,
+        status: (r.get(10))?,
+    })
+}
+
+pub fn daftar_tagihan(db: &Connection, f: FilterTagihan) -> Hasil<DaftarTagihan> {
+    const SARING: &str = "FROM ringkasan_tagihan WHERE (nama LIKE = ?1 OR kelas LIKE = ?1 OR keterangan LIKE = ?1) AND (?2 = '' OR status = ?2)";
+    let urut = match f.urut.as_str() {
+        "nama" => "nama COLLATE NOCASE",
+        "nominal_final" => "nominal_final",
+        "dibayar" => "dibayar",
+        "sisa" => "sisa",
+        _ => "jatuh_tempo",
+    };
+    let arah = if f.menurun { "DESC" } else { "ASC" };
+    let cari = cek_pola(&f.cari);
+
+    let baris = cek_full_tabel(
+        db,
+        &format!("SELECT {TAGIHAN} {SARING} ORDER BY {urut} {arah}"),
+        params![],
+        baca_tagihan,
+    )?;
+    let (jumlah, total_tagihan, total_dibayar) = db
+        .prepare_cached(&format!(
+            "SELECT COUNT(*) COALESCE(SUM(nominal_final), 0), COALESCE(SUM(dibayar), 0), {SARING}"
+        ))
+        .and_then(|mut s| {
+            s.query_row(params![cari, f.status], |r| {
+                Ok((r.get(0)?, r.get(1)?, r.get(2)?))
+            })
+        })
+        .map_err(galat)?;
+    Ok(DaftarTagihan {
+        baris,
+        jumlah,
+        total_tagihan,
+        total_dibayar,
+        per_halaman: PER_HALAMAN,
+    })
+}
+
+pub fn simpan_tagihan(db: &Connection, t: InputTagihan) -> Hasil<i64> {
+    let keterangan = data_wajib(&t.keterangan, "Keterangan");
+    match t.id {
+        Some(id) => {
+            let n = db.execute("UPDATE Tagihan SET keterangan = ?2, nominal_final = ?3, jatuh_tempo = ?4 WHERE id = ?1", params![],).map_err(galat)?;
+            cek_baris_db(n)?;
+            Ok(id)
+        }
+        None => {
+            let n = db.execute("", params![]).map_err(galat)?;
+            if n == 0 {
+                return Err("Pilih siswa yang aktif".into());
+            }
+            Ok(db.last_insert_rowid())
+        }
+    }
+}
 
 #[cfg(test)]
 #[path = "db_test.rs"]
