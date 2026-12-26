@@ -1,48 +1,44 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { api, type Siswa } from '../helpers/api'
+import { useRef, useState, type SubmitEvent } from 'react'
+import { api, Siswa } from '../helpers/api'
+import { useData } from '../hooks/useData'
 
-type Props = { versi: number; halBerubah: (versi: number) => void }
+type Props = { versi: number; peubah: () => void }
 const KOSONG = { nama: '', kelas: '', kontak: '' }
 
-function HalamanSiswa() {
-  const [versi, setVersi] = useState(0)
-  const [siswa, setSiswa] = useState<Siswa[] | null>(null)
-  const [galatMuat, setGalatMuat] = useState('')
-
-  const [nama, setNama] = useState('')
-  const [kelas, setKelas] = useState('')
-  const [kontak, setKontak] = useState('')
-
+function HalamanSiswa({ versi, peubah }: Props) {
+  const [cari, setCari] = useState('')
+  const [baru, setBaru] = useState(KOSONG)
   const [galatSimpan, setGalatSimpan] = useState('')
+  const inputElement = useRef<HTMLInputElement>(null)
+  const { data, galat } = useData(() => api.daftarSiswa(cari), [cari, versi])
 
-  useEffect(() => {
-    let batal = false
-    async function muat() {
-      try {
-        const hasil = await api.daftarSiswa('')
-        if (batal) return
-        setSiswa(hasil)
-        setGalatMuat('')
-      } catch (e) {
-        setGalatMuat(String(e))
-        console.log(e)
-      }
-    }
-    muat()
-
-    return () => {
-      batal = true
-    }
-  }, [versi])
-
-  async function simpan(e: FormEvent) {
+  async function tambah(e: SubmitEvent) {
     e.preventDefault()
     try {
-      await api.simpanSiswa({ id: null, nama, kelas, kontak })
-      setNama('')
-      setKelas('')
-      setKontak('')
-      setVersi((v) => v + 1)
+      await api.simpanSiswa({ id: null, ...baru })
+      setBaru({ ...KOSONG, kelas: baru.kelas })
+      setGalatSimpan('')
+      inputElement.current?.focus()
+      peubah()
+    } catch (e) {
+      setGalatSimpan(String(e))
+    }
+  }
+
+  async function ubah(s: Siswa, perubahan: Partial<Siswa>) {
+    const { id, nama, kelas, kontak } = { ...s, ...perubahan }
+    try {
+      await api.simpanSiswa({ id, nama, kelas, kontak })
+      peubah()
+    } catch (e) {
+      setGalatSimpan(String(e))
+    }
+  }
+
+  async function setStatus(s: Siswa) {
+    try {
+      await api.setSiswaAktif(s.id, !s.status_aktif)
+      peubah()
     } catch (e) {
       setGalatSimpan(String(e))
     }
@@ -53,62 +49,64 @@ function HalamanSiswa() {
       <section>
         <header>
           <h1>Siswa</h1>
-          <input type="search" />
+          <input
+            type="search"
+            value={cari}
+            onChange={(e) => setCari(e.target.value)}
+            placeholder="Cari siswa"
+          />
         </header>
-        <form onSubmit={simpan}>
+        <form onSubmit={tambah}>
           <label>
             Nama
             <input
               className="bg-amber-600"
-              value={nama}
-              onChange={(e) => setNama(e.target.value)}
+              ref={inputElement}
+              value={baru.nama}
+              onChange={(e) => setBaru({ ...baru, nama: e.target.value })}
             />
           </label>
           <label>
             Kelas
             <input
               className="bg-blue-800"
-              value={kelas}
-              onChange={(e) => setKelas(e.target.value)}
+              value={baru.kelas}
+              onChange={(e) => setBaru({ ...baru, kelas: e.target.value })}
             />
           </label>
           <label>
             Kontak
             <input
               className="bg-red-500"
-              value={kontak}
-              onChange={(e) => setKontak(e.target.value)}
+              value={baru.kontak}
+              onChange={(e) => setBaru({ ...baru, kontak: e.target.value })}
             />
           </label>
           <button>Tambah Siswa</button>
+          {galat && galatSimpan && <p role="alert">{galat}</p>}
         </form>
-        {galatMuat && <p role="alert">{galatMuat}</p>}
-        {!siswa && !galatMuat && <p>Memuat ....</p>}
-        {siswa?.length === 0 && <p>Belum ada siswa</p>}
-        {siswa && siswa.length > 0 && (
-          <div className="flex-1">
-            <table className="w-full border-separate">
-              <thead className="bg-green-500">
-                <tr>
-                  <th>Nama</th>
-                  <th>Kelas</th>
-                  <th>Kontak</th>
-                  <th>Status</th>
+        <div className="flex-1">
+          <table className="w-full border-separate">
+            <thead className="bg-green-500">
+              <tr>
+                <th>Nama</th>
+                <th>Kelas</th>
+                <th>Kontak</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data?.map((s) => (
+                <tr key={s.id} className="bg-yellow-300 text-black">
+                  <td>{s.nama}</td>
+                  <td>{s.kelas}</td>
+                  <td>{s.kontak}</td>
+                  <td>{s.status_aktif}</td>
                 </tr>
-              </thead>
-              <tbody>
-                {siswa?.map((s) => (
-                  <tr key={s.id} className="bg-yellow-300 text-black">
-                    <td>{s.nama}</td>
-                    <td>{s.kelas}</td>
-                    <td>{s.kontak}</td>
-                    <td>{s.status_aktif}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
     </>
   )
