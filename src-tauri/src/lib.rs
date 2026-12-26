@@ -37,8 +37,18 @@ fn set_siswa_aktif(db: State<Db>, id: i64, status: bool) -> Hasil<()> {
 }
 
 #[tauri::command(async)]
-fn daftar_log(db: State<Db>, tabel: String, aksi: String, halaman: i64) -> Hasil<Daftar_Log> {
+fn daftar_log(db: State<Db>, tabel: String, aksi: String, halaman: i64) -> Hasil<DaftarLog> {
     db::daftar_log(&db.ambil(), &tabel, &aksi, halaman)
+}
+
+#[tauri::command(async)]
+fn daftar_tagihan(db: State<Db>, f: FilterTagihan) -> Hasil<DaftarTagihan>{
+    db::daftar_tagihan(&db.ambil(), &f)
+}
+
+#[tauri::command(async)]
+fn simpan_tagihan(db: State<Db>, t: InputTagihan) -> Hasil<i64> {
+    db::simpan_tagihan(&db.ambil(), t)
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -52,7 +62,7 @@ pub fn run() {
             };
             std::fs::create_dir_all(&folder)?;
             println!("Database di : {}", folder.join("keuangan.db").display());
-            app.manage(Db(Mutex::new(db::bukaDatabase(
+            app.manage(Db(Mutex::new(db::buka_database(
                 &folder.join("keuangan.db"),
             )?)));
             Ok(())
@@ -61,7 +71,9 @@ pub fn run() {
             daftar_siswa,
             simpan_siswa,
             set_siswa_aktif,
-            daftar_log
+            daftar_log,
+            daftar_tagihan,
+            simpan_tagihan,
         ])
         .run(tauri::generate_context!())
         .expect("Aplikasi gagal dijalankan");

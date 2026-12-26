@@ -1,9 +1,6 @@
 use rusqlite::{Connection, Result, Row, TransactionBehavior, params};
 use serde::{Deserialize, Serialize};
-use serde_json::to_string;
 use std::path::Path;
-
-use crate::db;
 
 pub const PER_HALAMAN: i64 = 50;
 pub const NOMINAL_MAKS: i64 = 1000000;
@@ -85,6 +82,15 @@ pub struct Pembayaran {
     catatan: String,
 }
 
+#[derive(Deserialize)]
+pub struct  InputPembayaran {
+    id : Option<i64>, 
+    tagihan_id : i64, 
+    tanggal : String, 
+    nominal : i64, 
+    catatan : String
+}
+
 #[derive(Serialize)]
 pub struct Log {
     id: i64,
@@ -96,7 +102,7 @@ pub struct Log {
 }
 
 #[derive(Serialize)]
-pub struct Daftar_Log {
+pub struct DaftarLog {
     baris: Vec<Log>,
     jumlah: i64,
     per_halaman: i64,
@@ -104,11 +110,11 @@ pub struct Daftar_Log {
 
 // Database
 
-pub fn bukaDatabase(path: &Path) -> Hasil<Connection> {
-    siapkanDatabase(Connection::open(path).map_err(galat)?)
+pub fn buka_database(path: &Path) -> Hasil<Connection> {
+    siapkan_database(Connection::open(path).map_err(galat)?)
 }
 
-pub fn siapkanDatabase(mut db: Connection) -> Hasil<Connection> {
+pub fn siapkan_database(mut db: Connection) -> Hasil<Connection> {
     db.execute_batch(
         "
         PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA synchronous = FULL;
@@ -167,7 +173,7 @@ fn cek_pola(cari: &str) -> String {
 
 fn cek_nominal(i: i64) -> Hasil<()> {
     match i {
-        ..0 => Err("Nominal harus lebih besar dari 0".into()),
+        ..=0 => Err("Nominal harus lebih besar dari 0".into()),
         1..=NOMINAL_MAKS => Ok(()),
         _ => Err("Nominal maksimal 1.000.000, 00".into()),
     }
@@ -247,7 +253,7 @@ pub fn set_siswa_aktif(db: &Connection, id: i64, status: bool) -> Hasil<()> {
 
 // Punya Log
 
-pub fn daftar_log(db: &Connection, tabel: &str, aksi: &str, halaman: i64) -> Hasil<Daftar_Log> {
+pub fn daftar_log(db: &Connection, tabel: &str, aksi: &str, halaman: i64) -> Hasil<DaftarLog> {
     const SARING: &str = "FROM Audit_Log WHERE (?1 = '' OR tabel = ?1) AND (?2 = '' OR aksi = ?2)";
     let baris = cek_full_tabel(
         db,
@@ -278,7 +284,7 @@ pub fn daftar_log(db: &Connection, tabel: &str, aksi: &str, halaman: i64) -> Has
             |r| r.get(0),
         )
         .map_err(galat)?;
-    Ok(Daftar_Log {
+    Ok(DaftarLog {
         baris,
         jumlah,
         per_halaman: PER_HALAMAN,
@@ -304,7 +310,7 @@ fn baca_tagihan(r: &Row) -> rusqlite::Result<Tagihan> {
     })
 }
 
-pub fn daftar_tagihan(db: &Connection, f: FilterTagihan) -> Hasil<DaftarTagihan> {
+pub fn daftar_tagihan(db: &Connection, f: &FilterTagihan) -> Hasil<DaftarTagihan> {
     const SARING: &str = "FROM ringkasan_tagihan WHERE (nama LIKE = ?1 OR kelas LIKE = ?1 OR keterangan LIKE = ?1) AND (?2 = '' OR status = ?2)";
     let urut = match f.urut.as_str() {
         "nama" => "nama COLLATE NOCASE",
@@ -342,15 +348,17 @@ pub fn daftar_tagihan(db: &Connection, f: FilterTagihan) -> Hasil<DaftarTagihan>
 }
 
 pub fn simpan_tagihan(db: &Connection, t: InputTagihan) -> Hasil<i64> {
-    let keterangan = data_wajib(&t.keterangan, "Keterangan");
+    let keterangan = data_wajib(&t.keterangan, "Keterangan")?;
+    cek_nominal(t.nominal_final)?;
+    cek_tanggal(db, &t.jatuh_tempo, true)?;
     match t.id {
         Some(id) => {
-            let n = db.execute("UPDATE Tagihan SET keterangan = ?2, nominal_final = ?3, jatuh_tempo = ?4 WHERE id = ?1", params![],).map_err(galat)?;
+            let n = db.execute("UPDATE Tagihan SET keterangan = ?2, nominal_final = ?3, jatuh_tempo = ?4 WHERE id = ?1", params![id, keterangan, t.nominal_final, t.jatuh_tempo],).map_err(galat)?;
             cek_baris_db(n)?;
             Ok(id)
         }
         None => {
-            let n = db.execute("", params![]).map_err(galat)?;
+            let n = db.execute("INSERT INTO Tagihan(siswa_id, keterangan, nominal_final, jatuh_tempo) SELECT id, ?2, ?3, ?4 FROM Tagihan WHERE id = ?1 AND status_aktif = 1", params![t.siswa_id, t.keterangan, t.nominal_final, t.jatuh_tempo]).map_err(galat)?;
             if n == 0 {
                 return Err("Pilih siswa yang aktif".into());
             }
@@ -358,6 +366,9 @@ pub fn simpan_tagihan(db: &Connection, t: InputTagihan) -> Hasil<i64> {
         }
     }
 }
+
+// // Punya Kalender
+
 
 #[cfg(test)]
 #[path = "db_test.rs"]
