@@ -1,0 +1,78 @@
+import { useState, type SubmitEvent } from 'react'
+
+import { api } from '../../helpers/api'
+import { bacaDariRupiah, ubahTanggalLokal } from '../../helpers/format'
+import { useData } from '../../hooks/useData'
+
+type Props = { peubah: () => void }
+
+function FormTagihan({ peubah }: Props) {
+  const [galat, setGalat] = useState('')
+  const { data: siswa, galat: galatMuat } = useData(() => api.daftarSiswa(), [])
+  const siswaAktif = siswa?.filter((s) => s.status_aktif) ?? []
+
+  const [siswaID, setSiswaID] = useState('')
+  const [nominal, setNominal] = useState('')
+  const [tempo, setTempo] = useState(ubahTanggalLokal())
+  const [keterangan, setKeterangan] = useState('')
+
+  async function simpan(e: SubmitEvent) {
+    e.preventDefault()
+    const nominal_final = bacaDariRupiah(nominal)
+    if (nominal_final === null) return
+
+    try {
+      await api.simpanTagihan({
+        id: null,
+        siswa_id: Number(siswaID),
+        keterangan,
+        nominal_final,
+        jatuh_tempo: tempo
+      })
+      setSiswaID('')
+      setKeterangan('')
+      setNominal('')
+      setTempo('')
+      peubah()
+    } catch (e) {
+      console.log(setGalat(String(e)))
+    }
+  }
+
+  return (
+    <>
+      <form onSubmit={simpan}>
+        <label>
+          Siswa
+          <select value={siswaID} onChange={(e) => setSiswaID(e.target.value)}>
+            <option value="">Pilih Siswa</option>
+            {siswaAktif?.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.nama} - {s.kelas}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Keterangan
+          <input
+            value={keterangan}
+            onChange={(e) => setKeterangan(e.target.value)}
+          />
+        </label>
+        <label>
+          Nominal
+          <input value={nominal} onChange={(e) => setNominal(e.target.value)} />
+        </label>
+        <label>
+          Jatuh Tempo
+          <input value={tempo} onChange={(e) => setTempo(e.target.value)} />
+        </label>
+        <button>Simpan Tagihan</button>
+        {(galat || galatMuat) && <p role="alert">{galat || galatMuat}</p>}
+      </form>
+    </>
+  )
+}
+
+export default FormTagihan
