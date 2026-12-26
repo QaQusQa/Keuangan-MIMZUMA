@@ -83,12 +83,12 @@ pub struct Pembayaran {
 }
 
 #[derive(Deserialize)]
-pub struct  InputPembayaran {
-    id : Option<i64>, 
-    tagihan_id : i64, 
-    tanggal : String, 
-    nominal : i64, 
-    catatan : String
+pub struct InputPembayaran {
+    id: Option<i64>,
+    tagihan_id: i64,
+    tanggal: String,
+    nominal: i64,
+    catatan: String,
 }
 
 #[derive(Serialize)]
@@ -311,7 +311,7 @@ fn baca_tagihan(r: &Row) -> rusqlite::Result<Tagihan> {
 }
 
 pub fn daftar_tagihan(db: &Connection, f: &FilterTagihan) -> Hasil<DaftarTagihan> {
-    const SARING: &str = "FROM ringkasan_tagihan WHERE (nama LIKE = ?1 OR kelas LIKE = ?1 OR keterangan LIKE = ?1) AND (?2 = '' OR status = ?2)";
+    const SARING: &str = "FROM ringkasan_tagihan WHERE (nama LIKE ?1 OR kelas LIKE ?1 OR keterangan LIKE ?1) AND (?2 = '' OR status = ?2)";
     let urut = match f.urut.as_str() {
         "nama" => "nama COLLATE NOCASE",
         "nominal_final" => "nominal_final",
@@ -324,13 +324,18 @@ pub fn daftar_tagihan(db: &Connection, f: &FilterTagihan) -> Hasil<DaftarTagihan
 
     let baris = cek_full_tabel(
         db,
-        &format!("SELECT {TAGIHAN} {SARING} ORDER BY {urut} {arah}"),
-        params![],
+        &format!("SELECT {TAGIHAN} {SARING} ORDER BY {urut} {arah}, id {arah} LIMIT ?3 OFFSET ?4"),
+        params![
+            cari,
+            f.status,
+            PER_HALAMAN,
+            f.halaman.max(0).saturating_mul(PER_HALAMAN)
+        ],
         baca_tagihan,
     )?;
     let (jumlah, total_tagihan, total_dibayar) = db
         .prepare_cached(&format!(
-            "SELECT COUNT(*) COALESCE(SUM(nominal_final), 0), COALESCE(SUM(dibayar), 0), {SARING}"
+            "SELECT COUNT(*), COALESCE(SUM(nominal_final), 0), COALESCE(SUM(dibayar), 0) {SARING}"
         ))
         .and_then(|mut s| {
             s.query_row(params![cari, f.status], |r| {
@@ -368,7 +373,6 @@ pub fn simpan_tagihan(db: &Connection, t: InputTagihan) -> Hasil<i64> {
 }
 
 // // Punya Kalender
-
 
 #[cfg(test)]
 #[path = "db_test.rs"]
