@@ -42,8 +42,8 @@ fn daftar_log(db: State<Db>, tabel: String, aksi: String, halaman: i64) -> Hasil
 }
 
 #[tauri::command(async)]
-fn daftar_tagihan(db: State<Db>, f: FilterTagihan) -> Hasil<DaftarTagihan>{
-    db::daftar_tagihan(&db.ambil(), &f)
+fn daftar_tagihan(db: State<Db>, filter: FilterTagihan) -> Hasil<DaftarTagihan> {
+    db::daftar_tagihan(&db.ambil(), &filter)
 }
 
 #[tauri::command(async)]

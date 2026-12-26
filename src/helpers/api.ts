@@ -87,6 +87,9 @@ export const api = {
   setSiswaAktif: (id: number, status: boolean) =>
     invoke<void>('set_siswa_aktif', { id, status }),
   daftarLog: (tabel: string, aksi: string, halaman: number) =>
-    invoke<DaftarLog>('daftar_log', { tabel, aksi, halaman })
-  //   daftarTagihan : () =>
+    invoke<DaftarLog>('daftar_log', { tabel, aksi, halaman }),
+  daftarTagihan: (filter: FilterTagihan) =>
+    invoke<DaftarTagihan>('daftar_tagihan', { filter }),
+  simpanTagihan: (input: InputTagihan) =>
+    invoke<number>('simpan_tagihan', { input })
 }
