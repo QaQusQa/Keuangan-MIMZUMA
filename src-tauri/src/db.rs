@@ -301,7 +301,7 @@ pub fn daftar_log(db: &Connection, tabel: &str, aksi: &str, halaman: i64) -> Has
     let jumlah = db
         .query_row(
             &format!("SELECT COUNT(*) {SARING}"),
-            params![tabel, aksi],
+            [tabel, aksi],
             |r| r.get(0),
         )
         .map_err(galat)?;

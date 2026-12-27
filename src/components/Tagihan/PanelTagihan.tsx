@@ -74,7 +74,7 @@ function PanelTagihan({ id, versi, penutup, peubah }: Props) {
 
             {data.tagihan.sisa > 0 && (
               <form onSubmit={simpan}>
-                <label htmlFor="">
+                <label>
                   Nominal Bayar
                   <input
                     value={nominal}
@@ -84,7 +84,7 @@ function PanelTagihan({ id, versi, penutup, peubah }: Props) {
                     Sisa
                   </button>
                 </label>
-                <label htmlFor="">
+                <label>
                   Tanggal Bayar
                   <input
                     type="date"
@@ -92,7 +92,7 @@ function PanelTagihan({ id, versi, penutup, peubah }: Props) {
                     onChange={(e) => setTanggalBayar(e.target.value)}
                   />
                 </label>
-                <label htmlFor="">
+                <label>
                   Catatan
                   <input
                     value={catatan}
