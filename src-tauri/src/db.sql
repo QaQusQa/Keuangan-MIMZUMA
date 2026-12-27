@@ -123,3 +123,74 @@ VALUES
             NEW.keterangan
         )
     ) END;
+
+CREATE TRIGGER tambah_log_tagihan AFTER INSERT ON Tagihan BEGIN
+INSERT INTO
+    Audit_Log (aksi, tabel, baris_id, data_baru)
+VALUES
+    (
+        'tambah',
+        'Tagihan',
+        NEW.id,
+        json_object (
+            'siswa',
+            (
+                SELECT
+                    nama
+                FROM
+                    Siswa
+                WHERE
+                    id = NEW.siswa_id
+            ),
+            'keterangan',
+            NEW.keterangan,
+            'nominal_final',
+            NEW.nominal_final,
+            'jatuh_tempo',
+            NEW.nominal_final
+        )
+    ) END;
+
+CREATE TRIGGER ubah_log_tagihan AFTER INSERT ON Tagihan BEGIN
+INSERT INTO
+    Audit_Log (aksi, tabel, baris_id, data_lama, data_baru)
+VALUES
+    (
+        'ubah',
+        'Tagihan',
+        NEW.id,
+        json_object (
+            'siswa',
+            (
+                SELECT
+                    nama
+                FROM
+                    Siswa
+                WHERE
+                    id = OLD.siswa_id
+            ),
+            'keterangan',
+            OLD.keterangan,
+            'nominal_final',
+            OLD.nominal_final,
+            'jatuh_tempo',
+            OLD.jatuh_tempo
+        ),
+        json_object (
+            'siswa',
+            (
+                SELECT
+                    nama
+                FROM
+                    Siswa
+                WHERE
+                    id = NEW.siswa_id
+            ),
+            'keterangan',
+            NEW.keterangan,
+            'nominal_final',
+            NEW.nominal_final,
+            'jatuh_tempo',
+            NEW.jatuh_tempo
+        )
+    ) END;
