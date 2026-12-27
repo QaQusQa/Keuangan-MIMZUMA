@@ -1,3 +1,4 @@
+-- Bikin bikin tabel
 CREATE TABLE
     IF NOT EXISTS Siswa (
         id INTEGER PRIMARY KEY,
@@ -71,3 +72,54 @@ FROM
             Tagihan tg
             JOIN Siswa s ON s.id = tg.siswa_id
     ) t;
+
+-- CRUD buat logging
+CREATE TRIGGER tambah_log_siswa AFTER INSERT ON Siswa BEGIN
+INSERT INTO
+    Audit_Log (aksi, tabel, baris_id, data_baru)
+VALUES
+    (
+        'tambah',
+        'Siswa',
+        NEW.id,
+        json_object (
+            'siswa',
+            NEW.nama,
+            'kelas',
+            NEW.kelas,
+            'kontak',
+            NEW.kontak,
+            'keterangan',
+            NEW.keterangan
+        )
+    ) END;
+
+CREATE TRIGGER ubah_log_siswa AFTER INSERT ON Siswa BEGIN
+INSERT INTO
+    Audit_Log (aksi, tabel, baris_id, data_lama, data_baru)
+VALUES
+    (
+        'ubah',
+        'Siswa',
+        NEW.id,
+        json_object (
+            'siswa',
+            OLD.nama,
+            'kelas',
+            OLD.kelas,
+            'kontak',
+            OLD.kontak,
+            'keterangan',
+            OLD.keterangan
+        ),
+        json_object (
+            'siswa',
+            NEW.nama,
+            'kelas',
+            NEW.kelas,
+            'kontak',
+            NEW.kontak,
+            'keterangan',
+            NEW.keterangan
+        )
+    ) END;
