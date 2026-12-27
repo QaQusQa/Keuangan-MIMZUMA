@@ -81,6 +81,26 @@ export type DaftarTagihan = {
   per_halaman: number
 }
 
+export type DetailTagihan = {
+  tagihan: Tagihan
+  pembayaran: Pembayaran[]
+}
+
+export type Pembayaran = {
+  id: number
+  tanggal: string
+  nominal: number
+  catatan: string
+}
+
+export type InputPembayaran = {
+  id: number | null
+  tagihan_id: number
+  tanggal: string
+  nominal: number
+  catatan: string
+}
+
 export const api = {
   daftarSiswa: (cari = '') => invoke<Siswa[]>('daftar_siswa', { cari }),
   simpanSiswa: (data: InputSiswa) => invoke<number>('simpan_siswa', { data }),
@@ -91,5 +111,8 @@ export const api = {
   daftarTagihan: (filter: FilterTagihan) =>
     invoke<DaftarTagihan>('daftar_tagihan', { filter }),
   simpanTagihan: (input: InputTagihan) =>
-    invoke<number>('simpan_tagihan', { input })
+    invoke<number>('simpan_tagihan', { input }),
+  simpanPembayaran: (input: InputPembayaran) =>
+    invoke<number>('simpan_pembayaran', { input }),
+  hapusPembayaran: (id: number) => invoke<void>('hapus_pembayaran', { id })
 }

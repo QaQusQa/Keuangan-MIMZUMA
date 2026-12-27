@@ -51,6 +51,16 @@ fn simpan_tagihan(db: State<Db>, input: InputTagihan) -> Hasil<i64> {
     db::simpan_tagihan(&db.ambil(), &input)
 }
 
+#[tauri::command(async)]
+fn simpan_pembayaran(db: State<Db>, input: InputPembayaran) -> Hasil<i64> {
+    db::simpan_pembayaran(&db.ambil(), &input)
+}
+
+#[tauri::command(async)]
+fn hapus_pembayaran(db: State<Db>, id: i64) -> Hasil<()> {
+    db::hapus_pembayaran(&db.ambil(), id)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -74,6 +84,8 @@ pub fn run() {
             daftar_log,
             daftar_tagihan,
             simpan_tagihan,
+            simpan_pembayaran,
+            hapus_pembayaran
         ])
         .run(tauri::generate_context!())
         .expect("Aplikasi gagal dijalankan");

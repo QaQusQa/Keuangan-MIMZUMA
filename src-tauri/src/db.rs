@@ -376,6 +376,36 @@ pub fn simpan_tagihan(db: &Connection, t: &InputTagihan) -> Hasil<i64> {
     }
 }
 
+// Punya pembayaran
+pub fn simpan_pembayaran(db: &Connection, p: &InputPembayaran) -> Hasil<i64> {
+    cek_nominal(p.nominal)?;
+    cek_tanggal(&db, &p.tanggal, false)?;
+    let catatan = &p.catatan.trim();
+
+    match p.id {
+        Some(id) => {
+            let n = db.execute("UPDATE Pembayaran SET tanggal = ?3, nominal = ?4, catatan = ?5 WHERE id = ?1 AND tagihan_id = ?2", params![p.id, p.tagihan_id, p.tanggal, p.nominal, catatan]).map_err(galat)?;
+            cek_baris_db(n)?;
+            Ok(id)
+        }
+        None => {
+            db.execute(
+                "INSERT INTO Pembayaran(tagihan_id, tanggal, nominal, catatan)",
+                params![p.tagihan_id, p.tanggal, p.nominal, catatan],
+            )
+            .map_err(galat)?;
+            Ok(db.last_insert_rowid())
+        }
+    }
+}
+
+pub fn hapus_pembayaran(db: &Connection, id: i64) -> Hasil<()> {
+    cek_baris_db(
+        db.execute("DELETE FROM Pembayaran WHERE id = ?1", [id])
+            .map_err(galat)?,
+    )
+}
+
 // // Punya Kalender
 
 #[cfg(test)]
