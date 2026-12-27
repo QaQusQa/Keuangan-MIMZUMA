@@ -1,11 +1,12 @@
-import { useState, type Input } from 'react'
-import { invoke } from '@tauri-apps/api/core'
+import { useState } from 'react'
 import './App.css'
 
 import HalamanSiswa from './pages/HalamanSiswa'
+import HalamanLog from './pages/HalamanLog'
+import HalamanTagihan from './pages/HalamanTagihan'
 
 const MENU = {
-  keuangan: 'Keuangan',
+  tagihan: 'Tagihan',
   kalender: 'Kalender',
   siswa: 'Siswa',
   log: 'Log'
@@ -14,7 +15,7 @@ const MENU = {
 type Menu = keyof typeof MENU
 
 function App() {
-  const [menu, setMenu] = useState<Menu>('keuangan')
+  const [menu, setMenu] = useState<Menu>('tagihan')
   const [versi, setVersi] = useState(0)
   return (
     <>
@@ -28,10 +29,11 @@ function App() {
           ))}
         </nav>
         {menu === 'siswa' && (
-          <HalamanSiswa
-          // versi={versi}
-          // halBerubah={() => setVersi((v) => v + 1)}
-          />
+          <HalamanSiswa versi={versi} peubah={() => setVersi((v) => v + 1)} />
+        )}
+        {menu === 'log' && <HalamanLog />}
+        {menu === 'tagihan' && (
+          <HalamanTagihan versi={versi} peubah={() => setVersi((v) => v + 1)} />
         )}
       </div>
     </>
