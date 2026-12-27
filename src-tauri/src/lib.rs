@@ -47,8 +47,8 @@ fn daftar_tagihan(db: State<Db>, filter: FilterTagihan) -> Hasil<DaftarTagihan> 
 }
 
 #[tauri::command(async)]
-fn simpan_tagihan(db: State<Db>, t: InputTagihan) -> Hasil<i64> {
-    db::simpan_tagihan(&db.ambil(), t)
+fn simpan_tagihan(db: State<Db>, input: InputTagihan) -> Hasil<i64> {
+    db::simpan_tagihan(&db.ambil(), &input)
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]

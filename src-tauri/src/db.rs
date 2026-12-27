@@ -181,7 +181,11 @@ fn cek_nominal(i: i64) -> Hasil<()> {
 
 fn cek_tanggal(db: &Connection, tanggal: &str, nanti_boleh: bool) -> Hasil<()> {
     let (sah, nanti): (bool, bool) = db
-        .query_row("", [tanggal], |r| Ok((r.get(0)?, r.get(1)?)))
+        .query_row(
+            "SELECT ?1 IS date(?1), ?1 > date('now', 'localtime')",
+            [tanggal],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
         .map_err(galat)?;
     if !sah {
         return Err("Tanggal tidak valid".into());
@@ -292,7 +296,7 @@ pub fn daftar_log(db: &Connection, tabel: &str, aksi: &str, halaman: i64) -> Has
 }
 
 // Punya Tagihan
-const TAGIHAN: &str = "id, siswa_id, keterangan, nominal_final, jatuh_tempo, dibayar, sisa";
+const TAGIHAN: &str = "id, siswa_id, nama, kelas,kontak, status_aktif, keterangan, nominal_final, jatuh_tempo, sisa, status";
 
 fn baca_tagihan(r: &Row) -> rusqlite::Result<Tagihan> {
     Ok(Tagihan {
@@ -352,7 +356,7 @@ pub fn daftar_tagihan(db: &Connection, f: &FilterTagihan) -> Hasil<DaftarTagihan
     })
 }
 
-pub fn simpan_tagihan(db: &Connection, t: InputTagihan) -> Hasil<i64> {
+pub fn simpan_tagihan(db: &Connection, t: &InputTagihan) -> Hasil<i64> {
     let keterangan = data_wajib(&t.keterangan, "Keterangan")?;
     cek_nominal(t.nominal_final)?;
     cek_tanggal(db, &t.jatuh_tempo, true)?;
@@ -363,7 +367,7 @@ pub fn simpan_tagihan(db: &Connection, t: InputTagihan) -> Hasil<i64> {
             Ok(id)
         }
         None => {
-            let n = db.execute("INSERT INTO Tagihan(siswa_id, keterangan, nominal_final, jatuh_tempo) SELECT id, ?2, ?3, ?4 FROM Tagihan WHERE id = ?1 AND status_aktif = 1", params![t.siswa_id, t.keterangan, t.nominal_final, t.jatuh_tempo]).map_err(galat)?;
+            let n = db.execute("INSERT INTO Tagihan(siswa_id, keterangan, nominal_final, jatuh_tempo) SELECT id, ?2, ?3, ?4 FROM Siswa WHERE id = ?1 AND status_aktif = 1", params![t.siswa_id, keterangan, t.nominal_final, t.jatuh_tempo]).map_err(galat)?;
             if n == 0 {
                 return Err("Pilih siswa yang aktif".into());
             }
