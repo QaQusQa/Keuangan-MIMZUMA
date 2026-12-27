@@ -19,7 +19,8 @@ function FormTagihan({ peubah }: Props) {
   async function simpan(e: SubmitEvent) {
     e.preventDefault()
     const nominal_final = bacaDariRupiah(nominal)
-    if (nominal_final === null) return
+    if (siswaID === '') return setGalat("Pilih siswa dulu")
+    if (nominal_final === null) return setGalat("Nominal harus angka bulat")
 
     try {
       await api.simpanTagihan({
