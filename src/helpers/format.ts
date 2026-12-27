@@ -13,7 +13,7 @@ const ubahKeRupiah = (n: number) => 'Rp' + angkaLengkap.format(n)
 
 function ubahTanggalLokal(d = new Date()): string {
   const dua = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${dua(d.getMonth())}-${dua(d.getDate())}`
+  return `${d.getFullYear()}-${dua(d.getMonth() + 1)}-${dua(d.getDate())}`
 }
 
 function bacaDariRupiah(teks: string): number | null {
