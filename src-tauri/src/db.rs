@@ -114,6 +114,17 @@ pub struct DaftarLog {
     per_halaman: i64,
 }
 
+#[derive(Serialize)]
+pub struct Acara {
+    jenis: String,
+    tagihan_id: i64,
+    tanggal: String,
+    nama: String,
+    keterangan: String,
+    nominal: i64,
+    status: String,
+}
+
 // Database
 
 pub fn buka_database(path: &Path) -> Hasil<Connection> {
@@ -439,7 +450,23 @@ pub fn hapus_pembayaran(db: &Connection, id: i64) -> Hasil<()> {
     )
 }
 
-// // Punya Kalender
+// Punya Kalender
+pub fn kalender(db: &Connection, bulan: &str) -> Hasil<Vec<Acara>> {
+    let awal = format!("{bulan}-01");
+    cek_tanggal(db, &awal, true)?;
+    cek_full_tabel(db, "
+    SELECT 'tempo', id, jatuh_tempo, nama, keterangan, sisa, status FROM ringkasan_tagihan WHERE jatuh_tempo >= ?1 AND jatuh_tempo < date(?1, '+1 month') UNION ALL SELECT 'bayar' t.id, p.tanggal, t.nama, t keterangan, p.nominal, t.status FROM Pembayaran p JOIN ringkasan_tagihan rt ON rt.id = p.tagihan_id WHERE p.tanggal >= ?1 AND p.tanggal < date(?1, '+1 month') ORDER BY 3, 1 DESC, 4", [awal], |r| {
+        Ok(Acara {
+            jenis: (r.get(0)?),
+            tagihan_id: (r.get(1)?),
+            tanggal: (r.get(2)?),
+            nama: (r.get(3)?),
+            keterangan: (r.get(4)?),
+            nominal: (r.get(5)?),
+            status: (r.get(6)?),
+        })
+    })
+}
 
 #[cfg(test)]
 #[path = "db_test.rs"]

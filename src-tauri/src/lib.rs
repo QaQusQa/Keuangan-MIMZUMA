@@ -66,6 +66,11 @@ fn hapus_pembayaran(db: State<Db>, id: i64) -> Hasil<()> {
     db::hapus_pembayaran(&db.ambil(), id)
 }
 
+#[tauri::command(async)]
+fn kalender(db: State<Db>, bulan: String) -> Hasil<Vec<Acara>> {
+    db::kalender(&db.ambil(), &bulan)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -91,7 +96,8 @@ pub fn run() {
             simpan_tagihan,
             detail_tagihan,
             simpan_pembayaran,
-            hapus_pembayaran
+            hapus_pembayaran,
+            kalender
         ])
         .run(tauri::generate_context!())
         .expect("Aplikasi gagal dijalankan");

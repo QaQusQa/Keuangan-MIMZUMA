@@ -101,6 +101,16 @@ export type InputPembayaran = {
   catatan: string
 }
 
+export type Acara = {
+  jenis: 'tempo' | 'bayar'
+  tagihan_id: number
+  tanggal: string
+  nama: string
+  keterangan: string
+  nominal: number
+  status: statusTagihan
+}
+
 export const api = {
   daftarSiswa: (cari = '') => invoke<Siswa[]>('daftar_siswa', { cari }),
   simpanSiswa: (data: InputSiswa) => invoke<number>('simpan_siswa', { data }),
@@ -116,5 +126,6 @@ export const api = {
     invoke<DetailTagihan>('detail_tagihan', { id }),
   simpanPembayaran: (input: InputPembayaran) =>
     invoke<number>('simpan_pembayaran', { input }),
-  hapusPembayaran: (id: number) => invoke<void>('hapus_pembayaran', { id })
+  hapusPembayaran: (id: number) => invoke<void>('hapus_pembayaran', { id }),
+  kalender: (bulan: String) => invoke<Acara[]>('kalender', { bulan })
 }
