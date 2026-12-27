@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import { Acara, api } from '../helpers/api'
-import { tanggal, ubahKeRupiah, ubahTanggalLokal } from '../helpers/format'
+import { ubahKeRupiah, ubahTanggalLokal } from '../helpers/format'
 import { useData } from '../hooks/useData'
 
 type Props = {
@@ -27,7 +27,6 @@ function HalamanKalender({ versi, terpilih, setTerpilih }: Props) {
   )
   const bulan = ubahTanggalLokal(awal).slice(0, 7)
   const { data, galat } = useData(() => api.kalender(bulan), [bulan, versi])
-  const hariIni = ubahTanggalLokal()
 
   const [hari, setHari] = useState('')
   const perhari = new Map<string, Acara[]>()
@@ -88,7 +87,11 @@ function HalamanKalender({ versi, terpilih, setTerpilih }: Props) {
                 >
                   <time dateTime={iso}>{i + 1}</time>
                   {tampil.map((t, m) => (
-                    <button key={m} className="bg-red-500">
+                    <button
+                      key={m}
+                      className="bg-red-500"
+                      onClick={() => setTerpilih(t.tagihan_id)}
+                    >
                       <span className="font-semibold">{t.nama}</span>
                       <span className="tabular-nums">
                         {t.jenis === 'tempo' && t.status === 'lunas'
@@ -98,7 +101,7 @@ function HalamanKalender({ versi, terpilih, setTerpilih }: Props) {
                     </button>
                   ))}
                   {acara.length > MAKS_ACARA && (
-                    <button>
+                    <button onClick={() => setHari(hari === iso ? '' : iso)}>
                       {hari === iso
                         ? 'Ringkas'
                         : `${acara.length - MAKS_ACARA} hari lagi`}
