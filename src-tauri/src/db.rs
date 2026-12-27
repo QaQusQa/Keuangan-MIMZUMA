@@ -455,7 +455,7 @@ pub fn kalender(db: &Connection, bulan: &str) -> Hasil<Vec<Acara>> {
     let awal = format!("{bulan}-01");
     cek_tanggal(db, &awal, true)?;
     cek_full_tabel(db, "
-    SELECT 'tempo', id, jatuh_tempo, nama, keterangan, sisa, status FROM ringkasan_tagihan WHERE jatuh_tempo >= ?1 AND jatuh_tempo < date(?1, '+1 month') UNION ALL SELECT 'bayar' t.id, p.tanggal, t.nama, t keterangan, p.nominal, t.status FROM Pembayaran p JOIN ringkasan_tagihan rt ON rt.id = p.tagihan_id WHERE p.tanggal >= ?1 AND p.tanggal < date(?1, '+1 month') ORDER BY 3, 1 DESC, 4", [awal], |r| {
+    SELECT 'tempo', id, jatuh_tempo, nama, keterangan, sisa, status FROM ringkasan_tagihan WHERE jatuh_tempo >= ?1 AND jatuh_tempo < date(?1, '+1 month') UNION ALL SELECT 'bayar', rt.id, p.tanggal, rt.nama, rt.keterangan, p.nominal, rt.status FROM Pembayaran p JOIN ringkasan_tagihan rt ON rt.id = p.tagihan_id WHERE p.tanggal >= ?1 AND p.tanggal < date(?1, '+1 month') ORDER BY 3, 1 DESC, 4", [awal], |r| {
         Ok(Acara {
             jenis: (r.get(0)?),
             tagihan_id: (r.get(1)?),
