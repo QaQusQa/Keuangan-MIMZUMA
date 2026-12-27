@@ -75,6 +75,12 @@ pub struct FilterTagihan {
 }
 
 #[derive(Serialize)]
+pub struct DetailTagihan {
+    tagihan: Tagihan,
+    pembayaran: Vec<Pembayaran>,
+}
+
+#[derive(Serialize)]
 pub struct Pembayaran {
     id: i64,
     tanggal: String,
@@ -374,6 +380,33 @@ pub fn simpan_tagihan(db: &Connection, t: &InputTagihan) -> Hasil<i64> {
             Ok(db.last_insert_rowid())
         }
     }
+}
+
+pub fn detail_tagihan(db: &Connection, id: i64) -> Hasil<DetailTagihan> {
+    let tagihan = db
+        .query_row(
+            &format!("SELECT {TAGIHAN} FROM ringkasan_tagihan WHERE id = ?1"),
+            [id],
+            baca_tagihan,
+        )
+        .map_err(galat)?;
+    let pembayaran = cek_full_tabel(
+        db,
+        "SELECT id, tanggal, nominal, catatan FROM Pembayaran WHERE tagihan_id = ?1",
+        [id],
+        |r| {
+            Ok(Pembayaran {
+                id: r.get(0)?,
+                tanggal: r.get(1)?,
+                nominal: r.get(2)?,
+                catatan: r.get(3)?,
+            })
+        },
+    )?;
+    Ok(DetailTagihan {
+        tagihan,
+        pembayaran,
+    })
 }
 
 // Punya pembayaran

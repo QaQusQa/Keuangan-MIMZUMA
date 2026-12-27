@@ -112,6 +112,8 @@ export const api = {
     invoke<DaftarTagihan>('daftar_tagihan', { filter }),
   simpanTagihan: (input: InputTagihan) =>
     invoke<number>('simpan_tagihan', { input }),
+  detailTagihan: (id: number) =>
+    invoke<DetailTagihan>('detail_tagihan', { id }),
   simpanPembayaran: (input: InputPembayaran) =>
     invoke<number>('simpan_pembayaran', { input }),
   hapusPembayaran: (id: number) => invoke<void>('hapus_pembayaran', { id })

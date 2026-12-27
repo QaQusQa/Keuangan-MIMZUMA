@@ -52,6 +52,11 @@ fn simpan_tagihan(db: State<Db>, input: InputTagihan) -> Hasil<i64> {
 }
 
 #[tauri::command(async)]
+fn detail_tagihan(db: State<Db>, id: i64) -> Hasil<DetailTagihan> {
+    db::detail_tagihan(&db.ambil(), id)
+}
+
+#[tauri::command(async)]
 fn simpan_pembayaran(db: State<Db>, input: InputPembayaran) -> Hasil<i64> {
     db::simpan_pembayaran(&db.ambil(), &input)
 }
@@ -84,6 +89,7 @@ pub fn run() {
             daftar_log,
             daftar_tagihan,
             simpan_tagihan,
+            detail_tagihan,
             simpan_pembayaran,
             hapus_pembayaran
         ])
