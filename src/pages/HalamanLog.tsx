@@ -28,7 +28,7 @@ type Props = { versi: number }
 const KOSONG = { tabel: '', aksi: '', halaman: 0 }
 
 function tampil(kunci: string, nilai: string | number) {
-  if (kunci.startsWith('nominal')) return ubahKeRupiah(Number(kunci))
+  if (kunci.startsWith('nominal')) return ubahKeRupiah(Number(nilai))
   if (kunci === 'tanggal' || kunci === 'jatuh_tempo')
     return tanggal(String(nilai))
   if (kunci === 'aktif') return nilai ? 'ya' : 'tidak'
@@ -53,7 +53,7 @@ function Perubahan({ log }: { log: Log }) {
             <dt className="text-redup">{LABEL[k] ?? k}</dt>
             <dd>
               {lama && <del className="text-redup">{tampil(k, lama[k])}</del>}
-              {lama && baru && 'baru'}
+              {lama && baru && ' → '}
               {baru && <ins className="no-underline">{tampil(k, baru[k])}</ins>}
             </dd>
           </div>
@@ -89,6 +89,7 @@ function HalamanLog({ versi }: Props) {
             aria-label="Aksi"
             value={filter.aksi}
             onChange={(e) => setFilter({ ...filter, aksi: e.target.value })}
+            className="masukan"
           >
             <option value="">Semua Aksi</option>
             <option value="tambah">Tambah</option>
@@ -132,7 +133,9 @@ function HalamanLog({ versi }: Props) {
             </tbody>
           </table>
           {data?.jumlah === 0 && (
-            <p role="alert" className='kosong'>Belum ada perubahan tercatat</p>
+            <p role="alert" className="kosong">
+              Belum ada perubahan tercatat
+            </p>
           )}
         </div>
       </section>
