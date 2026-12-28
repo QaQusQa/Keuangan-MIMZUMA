@@ -92,7 +92,9 @@ VALUES
             'keterangan',
             NEW.keterangan
         )
-    ) END;
+    );
+
+END;
 
 CREATE TRIGGER ubah_log_siswa AFTER INSERT ON Siswa BEGIN
 INSERT INTO
@@ -122,7 +124,9 @@ VALUES
             'keterangan',
             NEW.keterangan
         )
-    ) END;
+    );
+
+END;
 
 CREATE TRIGGER tambah_log_tagihan AFTER INSERT ON Tagihan BEGIN
 INSERT INTO
@@ -149,7 +153,9 @@ VALUES
             'jatuh_tempo',
             NEW.nominal_final
         )
-    ) END;
+    );
+
+END;
 
 CREATE TRIGGER ubah_log_tagihan AFTER INSERT ON Tagihan BEGIN
 INSERT INTO
@@ -193,7 +199,9 @@ VALUES
             'jatuh_tempo',
             NEW.jatuh_tempo
         )
-    ) END;
+    );
+
+END;
 
 CREATE TRIGGER hapus_log_tagihan AFTER DELETE ON Tagihan BEGIN
 INSERT INTO
@@ -220,33 +228,35 @@ VALUES
             'jatuh_tempo',
             OLD.jatuh_tempo
         )
-    ) END;
+    );
+
+END;
 
 CREATE TRIGGER tambah_log_pembayaran AFTER INSERT ON Pembayaran BEGIN
 INSERT INTO
     Audit_Log (aksi, tabel, baris_id, data_baru)
-VALUES
-    (
-        'tambah',
-        'Pembayaran',
-        NEW.id,
-        json_object (
-            'siswa',
-            nama,
-            'keterangan',
-            keterangan,
-            'tanggal',
-            NEW.tanggal,
-            'nominal',
-            NEW.nominal,
-            'catatan',
-            NEW.catatan
-        )
-        FROM
-            ringkasan_tagihan
-        WHERE
-            id = NEW.tagihan_id
-    ) END;
+SELECT
+    'tambah',
+    'Pembayaran',
+    NEW.id,
+    json_object (
+        'siswa',
+        nama,
+        'keterangan',
+        keterangan,
+        'tanggal',
+        NEW.tanggal,
+        'nominal',
+        NEW.nominal,
+        'catatan',
+        NEW.catatan
+    )
+FROM
+    ringkasan_tagihan
+WHERE
+    id = NEW.tagihan_id;
+
+END;
 
 CREATE TRIGGER ubah_log_pembayaran AFTER INSERT ON Pembayaran BEGIN
 INSERT INTO
@@ -294,7 +304,9 @@ VALUES
             'catatan',
             NEW.catatan
         )
-    ) END;
+    );
+
+END;
 
 CREATE TRIGGER hapus_log_pembayaran AFTER DELETE ON Pembayaran BEGIN
 INSERT INTO
@@ -323,4 +335,6 @@ VALUES
             'catatan',
             OLD.catatan
         )
-    ) END;
+    );
+
+END;
