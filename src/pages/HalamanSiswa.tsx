@@ -101,11 +101,24 @@ function HalamanSiswa({ versi, peubah }: Props) {
                   <td>{s.nama}</td>
                   <td>{s.kelas}</td>
                   <td>{s.kontak}</td>
-                  <td>{s.status_aktif}</td>
+                  <td>
+                    {s.status_aktif ? 'Aktif' : 'Nonaktif'}
+                    {''}
+                    <button onClick={() => setStatus(s)}>
+                      {s.status_aktif ? 'Nonaktifkan' : 'Aktifkan'}
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
+          {data?.length === 0 && (
+            <p>
+              {cari
+                ? 'Tidak ada siswa yang cocok'
+                : 'Belum ada siswa yang ditambahkan'}
+            </p>
+          )}
         </div>
       </section>
     </>
