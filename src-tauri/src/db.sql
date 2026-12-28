@@ -359,7 +359,7 @@ SELECT
         ABORT,
         'Siswa tidak boleh dihapus, hanya dinonaktifkan'
     );
-CREATE INDEX idx_nomor_pembayaran ON Pembayaran(tagihan_id);
+
 END;
 
 CREATE TRIGGER tolak_ubah_log BEFORE
@@ -372,5 +372,57 @@ END;
 CREATE TRIGGER tolak_hapus_log BEFORE DELETE ON Audit_Log BEGIN
 SELECT
     RAISE (ABORT, 'Log tidak boleh dihapus');
+
+END;
+
+CREATE TRIGGER bayar_melebihi_sisa BEFORE INSERT ON Pembayaran WHEN NEW.nominal > (
+    SELECT
+        sisa
+    FROM
+        ringkasan_tagihan
+    WHERE
+        id = NEW.tagihan_id
+) BEGIN
+SELECT
+    RAISE (ABORT, 'Pembayaran melebihi sisa tagihan');
+
+END;
+
+CREATE TRIGGER bayar_melebihi_sisa_saat_diubah BEFORE
+UPDATE ON Pembayaran WHEN NEW.nominal > (
+    SELECT
+        nominal_final
+    FROM
+        Tagihan
+    WHERE
+        id = NEW.tagihan_id
+) - (
+    SELECT
+        COALESCE(SUM(nominal), 0)
+    FROM
+        Pembayaran
+    WHERE
+        tagihan_id = NEW.tagihan_id
+        AND id <> OLD.id
+) BEGIN
+SELECT
+    RAISE (ABORT, 'Pembayaran melebihi sisa tagihan');
+
+END;
+
+CREATE TRIGGER ubah_tagihan_lebih_kecil BEFORE
+UPDATE ON Tagihan WHEN NEW.nominal_final < (
+    SELECT
+        COALESCE(SUM(nominal), 0)
+    FROM
+        Pembayaran
+    WHERE
+        tagihan_id = OLD.id
+) BEGIN
+SELECT
+    RAISE (
+        ABORT,
+        'Nominal final tidak boleh lebih kecil daripada nominal terbayar'
+    );
 
 END;
