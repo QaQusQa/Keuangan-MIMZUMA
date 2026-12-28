@@ -270,83 +270,79 @@ WHERE
 
 END;
 
-CREATE TRIGGER ubah_log_pembayaran AFTER UPDATE ON Pembayaran BEGIN
+CREATE TRIGGER ubah_log_pembayaran AFTER
+UPDATE ON Pembayaran WHEN (
+    OLD.tagihan_id,
+    OLD.tanggal,
+    OLD.nominal,
+    OLD.catatan
+) IS NOT (
+    NEW.tagihan_id,
+    NEW.tanggal,
+    NEW.nominal,
+    NEW.catatan
+) BEGIN
 INSERT INTO
     Audit_Log (aksi, tabel, baris_id, data_lama, data_baru)
-VALUES
-    (
-        'ubah',
-        'Pembayaran',
-        NEW.id,
-        json_object (
-            'siswa',
-            (
-                SELECT
-                    nama
-                FROM
-                    Siswa
-                WHERE
-                    id = OLD.siswa_id
-            ),
-            'keterangan',
-            OLD.keterangan,
-            'tanggal',
-            OLD.tanggal,
-            'nominal',
-            OLD.nominal,
-            'catatan',
-            OLD.catatan
-        ),
-        json_object (
-            'siswa',
-            (
-                SELECT
-                    nama
-                FROM
-                    Siswa
-                WHERE
-                    id = NEW.siswa_id
-            ),
-            'keterangan',
-            NEW.keterangan,
-            'tanggal',
-            NEW.tanggal,
-            'nominal',
-            NEW.nominal,
-            'catatan',
-            NEW.catatan
-        )
-    );
+SELECT
+    'ubah',
+    'Pembayaran',
+    NEW.id,
+    json_object (
+        'siswa',
+        l.nama,
+        'keterangan',
+        l.keterangan,
+        'tanggal',
+        OLD.tanggal,
+        'nominal',
+        OLD.nominal,
+        'catatan',
+        OLD.catatan
+    ),
+    json_object (
+        'siswa',
+        b.nama,
+        'keterangan',
+        b.keterangan,
+        'tanggal',
+        NEW.tanggal,
+        'nominal',
+        NEW.nominal,
+        'catatan',
+        NEW.catatan
+    )
+FROM
+    ringkasan_tagihan l,
+    ringkasan_tagihan b
+WHERE
+    l.id = OLD.tagihan_id
+    AND b.id = NEW.tagihan_id;
 
 END;
 
 CREATE TRIGGER hapus_log_pembayaran AFTER DELETE ON Pembayaran BEGIN
 INSERT INTO
     Audit_Log (aksi, tabel, baris_id, data_lama)
-VALUES
-    (
-        'hapus',
-        'Pembayaran',
-        NEW.id,
-        json_object (
-            'nama',
-            (
-                SELECT
-                    nama
-                FROM
-                    Siswa
-                WHERE
-                    id = OLD.id
-            ),
-            'keterangan',
-            keterangan,
-            'tanggal',
-            OLD.tanggal,
-            'nominal',
-            OLD.nominal,
-            'catatan',
-            OLD.catatan
-        )
-    );
+SELECT
+    'hapus',
+    'Pembayaran',
+    OLD.id,
+    json_object (
+        'siswa',
+        nama,
+        'keterangan',
+        keterangan,
+        'tanggal',
+        OLD.tanggal,
+        'nominal',
+        OLD.nominal,
+        'catatan',
+        OLD.catatan
+    )
+FROM
+    ringkasan_tagihan
+WHERE
+    id = OLD.tagihan_id;
 
 END;
