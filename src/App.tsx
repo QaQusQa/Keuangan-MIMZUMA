@@ -32,7 +32,7 @@ function App() {
             <button
               key={m}
               onClick={() => setMenu(m)}
-              className="rounded-md px-2.5 py-2 text-left outline-kertas"
+              className="rounded-md px-2.5 py-2 text-left outline-kertas hover:bg-kertas/10 transition-colors"
             >
               {MENU[m]}
             </button>
