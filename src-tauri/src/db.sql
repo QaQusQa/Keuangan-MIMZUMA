@@ -350,7 +350,13 @@ END;
 -- Indexing 
 CREATE INDEX idx_nama_siswa ON Siswa (nama COLLATE NOCASE);
 
-CREATE INDEX idx_nomor_tagihan ON Tagihan (siswa_id);
+CREATE INDEX idx_tagihan_siswa ON Tagihan (siswa_id);
+
+CREATE INDEX idx_bayar_tagihan ON Pembayaran (tagihan_id, nominal);
+
+CREATE INDEX idx_tanggal_bayar ON Pembayaran (tanggal);
+
+CREATE INDEX idx_tempo_tagihan ON Tagihan (jatuh_tempo);
 
 -- Guard CHECK
 CREATE TRIGGER tolak_hapus_siswa BEFORE DELETE ON Siswa BEGIN
