@@ -346,3 +346,9 @@ WHERE
     id = OLD.tagihan_id;
 
 END;
+
+-- Indexing 
+CREATE INDEX idx_nama_siswa ON Siswa(nama COLLATE NOCASE);
+
+CREATE INDEX idx_nomor_tagihan ON Tagihan(siswa_id);
+
