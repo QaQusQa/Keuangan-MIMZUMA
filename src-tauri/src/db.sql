@@ -152,7 +152,7 @@ VALUES
             'nominal_final',
             NEW.nominal_final,
             'jatuh_tempo',
-            NEW.nominal_final
+            NEW.jatuh_tempo
         )
     );
 
