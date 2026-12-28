@@ -22,11 +22,18 @@ function App() {
   const [terpilih, setTerpilih] = useState<number | null>(null)
   return (
     <>
-      <div className="">
-        <nav title="Menu Utama">
-          <strong>Keuangan MIMZUMA</strong>
+      <div className="flex h-screen">
+        <nav
+          title="Menu Utama"
+          className="flex w-40 flex-none flex-col bg-hijau px-2.5 py-4 text-kertas gap-0.5"
+        >
+          <strong className="px-2.5 pb-3.5 text-base">Keuangan MIMZUMA</strong>
           {(Object.keys(MENU) as Menu[]).map((m) => (
-            <button key={m} onClick={() => setMenu(m)}>
+            <button
+              key={m}
+              onClick={() => setMenu(m)}
+              className="rounded-md px-2.5 py-2 text-left outline-kertas"
+            >
               {MENU[m]}
             </button>
           ))}
@@ -34,7 +41,7 @@ function App() {
         {menu === 'siswa' && (
           <HalamanSiswa versi={versi} peubah={() => setVersi((v) => v + 1)} />
         )}
-        {menu === 'log' && <HalamanLog />}
+        {menu === 'log' && <HalamanLog versi={versi} />}
         {menu === 'kalender' && (
           <HalamanKalender
             versi={versi}

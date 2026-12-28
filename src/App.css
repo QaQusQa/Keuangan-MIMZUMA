@@ -15,12 +15,42 @@
   --merah-muda: #fbe7e4;
   --biru: #1f5a92;
   --biru-muda: #e4eef8;
-  font:
-    14px/1.45 'Segoe UI Variable Text',
-    'Segoe UI',
-    system-ui,
-    sans-serif;
   color: var(--tinta);
   background: var(--latar);
 }
 
+@theme inline {
+  --color-kertas: var(--kertas);
+  --color-latar: var(--latar);
+  --color-garis: var(--garis);
+  --color-tinta: var(--tinta);
+  --color-redup: var(--redup);
+  --color-hijau: var(--hijau);
+  --color-hijau-muda: var(--hijau-muda);
+  --color-kuning: var(--kuning);
+  --color-kuning-muda: var(--kuning-muda);
+  --color-merah: var(--merah);
+  --color-merah-muda: var(--merah-muda);
+  --color-biru: var(--biru);
+  --color-biru-muda: var(--biru-muda);
+}
+
+@layer base {
+  body {
+    font:
+      14px/1.45 'Segoe UI Variable Text',
+      'Segoe UI',
+      system-ui,
+      sans-serif;
+    @apply cursor-default overflow-hidden select-none;
+  }
+  h1 {
+    @apply text-xl font-semibold;
+  }
+  h2 {
+    @apply text-lg font-semibold;
+  }
+  h3 {
+    @apply font-semibold;
+  }
+}
