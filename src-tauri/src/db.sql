@@ -158,7 +158,18 @@ VALUES
 
 END;
 
-CREATE TRIGGER ubah_log_tagihan AFTER INSERT ON Tagihan BEGIN
+CREATE TRIGGER ubah_log_tagihan AFTER
+UPDATE ON Tagihan WHEN (
+    OLD.siswa_id,
+    OLD.keterangan,
+    OLD.nominal_final,
+    OLD.jatuh_tempo
+) IS NOT (
+    NEW.siswa_id,
+    NEW.keterangan,
+    NEW.nominal_final,
+    NEW.jatuh_tempo
+) BEGIN
 INSERT INTO
     Audit_Log (aksi, tabel, baris_id, data_lama, data_baru)
 VALUES
@@ -211,7 +222,7 @@ VALUES
     (
         'hapus',
         'Tagihan',
-        NEW.id,
+        OLD.id,
         json_object (
             'siswa',
             (
@@ -220,7 +231,7 @@ VALUES
                 FROM
                     Siswa
                 WHERE
-                    id = NEW.siswa_id
+                    id = OLD.siswa_id
             ),
             'keterangan',
             OLD.keterangan,
@@ -259,7 +270,7 @@ WHERE
 
 END;
 
-CREATE TRIGGER ubah_log_pembayaran AFTER INSERT ON Pembayaran BEGIN
+CREATE TRIGGER ubah_log_pembayaran AFTER UPDATE ON Pembayaran BEGIN
 INSERT INTO
     Audit_Log (aksi, tabel, baris_id, data_lama, data_baru)
 VALUES
