@@ -89,14 +89,15 @@ VALUES
             NEW.kelas,
             'kontak',
             NEW.kontak,
-            'keterangan',
-            NEW.keterangan
+            'status_aktif',
+            NEW.status_aktif
         )
     );
 
 END;
 
-CREATE TRIGGER ubah_log_siswa AFTER INSERT ON Siswa BEGIN
+CREATE TRIGGER ubah_log_siswa AFTER
+UPDATE ON Siswa WHEN (OLD.nama, OLD.kelas, OLD.kontak, OLD.status_aktif) IS NOT (NEW.nama, NEW.kelas, NEW.kontak, NEW.status_aktif) BEGIN
 INSERT INTO
     Audit_Log (aksi, tabel, baris_id, data_lama, data_baru)
 VALUES
@@ -111,8 +112,8 @@ VALUES
             OLD.kelas,
             'kontak',
             OLD.kontak,
-            'keterangan',
-            OLD.keterangan
+            'status_aktif',
+            OLD.status_aktif
         ),
         json_object (
             'siswa',
@@ -121,8 +122,8 @@ VALUES
             NEW.kelas,
             'kontak',
             NEW.kontak,
-            'keterangan',
-            NEW.keterangan
+            'status_aktif',
+            NEW.status_aktif
         )
     );
 
