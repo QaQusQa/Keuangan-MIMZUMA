@@ -74,7 +74,7 @@ function HalamanKalender({ versi, terpilih, setTerpilih }: Props) {
               Jatuh tempo (sisa)
             </span>
             <span className="flex items-center gap-1.5">
-              <i className="size-2.5 rounded-xs bg-hijau" />
+              <i className="size-2.5 rounded-xs bg-biru" />
               Pembayaran masuk
             </span>
           </p>
@@ -111,7 +111,7 @@ function HalamanKalender({ versi, terpilih, setTerpilih }: Props) {
                 >
                   <time
                     dateTime={iso}
-                    className={`self-start text-xs tabular-nums ${iso === hariIni ? 'rounded-full bg-hijau font-semibold text-kertas' : ''}`}
+                    className={`self-start text-xs tabular-nums ${iso === hariIni ? 'rounded-full px-1.5 bg-biru font-semibold text-kertas' : ''}`}
                   >
                     {i + 1}
                   </time>

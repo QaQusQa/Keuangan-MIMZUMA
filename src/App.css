@@ -13,8 +13,8 @@
   --kuning-muda: #fdf0d9;
   --merah: #a92a20;
   --merah-muda: #fbe7e4;
-  --biru: #1f5a92;
-  --biru-muda: #e4eef8;
+  --biru: #1e1b8c;
+  --biru-muda: #1f5a92;
   color: var(--tinta);
   background: var(--latar);
 }
@@ -82,10 +82,10 @@
     @apply border-garis;
   }
   .tombol-utama {
-    @apply bg-hijau text-kertas;
+    @apply bg-biru text-kertas;
   }
   .tombol-polos {
-    @apply text-hijau hover:bg-hijau-muda rounded-md px-1.5 py-0.5 whitespace-nowrap;
+    @apply text-biru hover:bg-biru-muda rounded-md px-1.5 py-0.5 whitespace-nowrap;
   }
   .tombol-bahaya {
     @apply text-merah hover:bg-merah-muda rounded-md px-1.5 py-0.5 whitespace-nowrap;
@@ -125,7 +125,7 @@
   /* Baris di tabel yang terpilih */
   .terpilih,
   .tabel tbody tr.terpilih {
-    @apply bg-hijau-muda;
+    @apply bg-biru-muda;
   }
 
   /* Status acara  */
