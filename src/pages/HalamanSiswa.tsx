@@ -2,6 +2,8 @@ import { useRef, useState, type SubmitEvent } from 'react'
 import { api, Siswa } from '../helpers/api'
 import { useData } from '../hooks/useData'
 
+import EditSel from '../components/Sel/EditSel'
+
 type Props = { versi: number; peubah: () => void }
 const KOSONG = { nama: '', kelas: '', kontak: '' }
 
@@ -84,7 +86,7 @@ function HalamanSiswa({ versi, peubah }: Props) {
             />
           </label>
           <button className="tombol-utama">Tambah Siswa</button>
-          {galat && galatSimpan && <p role="alert">{galat}</p>}
+          {galat || galatSimpan && <p role="alert">{galat}</p>}
         </form>
         <div className="gulung">
           <table className="tabel">
@@ -99,13 +101,30 @@ function HalamanSiswa({ versi, peubah }: Props) {
             <tbody>
               {data?.map((s) => (
                 <tr key={s.id} className={s.status_aktif ? '' : 'text-redup'}>
-                  <td>{s.nama}</td>
-                  <td>{s.kelas}</td>
-                  <td>{s.kontak}</td>
+                  <EditSel
+                    label="Nama"
+                    tampil={s.nama}
+                    awal={s.nama}
+                    penyimpan={(nama) => ubah(s, { nama })}
+                  />
+                  <EditSel
+                    label="Kelas"
+                    tampil={s.kelas}
+                    awal={s.kelas}
+                    penyimpan={(kelas) => ubah(s, { kelas })}
+                  />
+                  <EditSel
+                    label="Kontak"
+                    tampil={s.kontak}
+                    awal={s.kontak}
+                    penyimpan={(kontak) => ubah(s, { kontak })}
+                  />
                   <td>
-                    {s.status_aktif ? 'Aktif' : 'Nonaktif'}
-                    {''}
-                    <button onClick={() => setStatus(s)}>
+                    {s.status_aktif ? 'Aktif' : 'Nonaktif'}{' '}
+                    <button
+                      onClick={() => setStatus(s)}
+                      className="tombol-polos"
+                    >
                       {s.status_aktif ? 'Nonaktifkan' : 'Aktifkan'}
                     </button>
                   </td>
