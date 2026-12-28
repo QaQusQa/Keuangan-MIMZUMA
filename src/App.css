@@ -125,6 +125,20 @@
     @apply bg-hijau-muda;
   }
 
+  /* Status acara  */
+  .status-belum {
+    @apply bg-kuning-muda text-kuning;
+  }
+  .status-dicicil {
+    @apply bg-biru-muda text-biru;
+  }
+  .status-lunas {
+    @apply bg-hijau-muda text-hijau;
+  }
+  .status-terlambat {
+    @apply bg-merah-muda text-merah;
+  }
+
   /* Progress pembayaran */
   .kemajuan {
     @apply h-1.5 w-full appearance-none overflow-hidden bg-garis rounded-full;
