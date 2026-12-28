@@ -1,12 +1,15 @@
 import { useState } from 'react'
-import { api } from '../../helpers/api'
+
+import { api, Tagihan } from '../../helpers/api'
 import { useData } from '../../hooks/useData'
-import { tanggal, ubahKeRupiah } from '../../helpers/format'
+import { bacaDariRupiah, tanggal, ubahKeRupiah } from '../../helpers/format'
+import EditSel from '../Sel/EditSel'
 
 type Props = {
   versi: number
   terpilih: number | null
   setTerpilih: (id: number) => void
+  peubah: () => void
 }
 
 const LABEL_STATUS = {
@@ -17,7 +20,7 @@ const LABEL_STATUS = {
   keringanan: 'Keringanan'
 }
 
-function TabelTagihan({ versi, terpilih, setTerpilih }: Props) {
+function TabelTagihan({ versi, terpilih, setTerpilih, peubah }: Props) {
   const [cari, setCari] = useState('')
   const [status, setStatus] = useState('')
   const [halaman, setHalaman] = useState(0)
@@ -33,6 +36,22 @@ function TabelTagihan({ versi, terpilih, setTerpilih }: Props) {
       }),
     [cari, status, halaman, versi]
   )
+
+  async function ubah(t: Tagihan, perubahan: Partial<Tagihan>) {
+    const { id, siswa_id, keterangan, nominal_final, jatuh_tempo } = {
+      ...t,
+      ...perubahan
+    }
+
+    await api.simpanTagihan({
+      id,
+      siswa_id,
+      keterangan,
+      nominal_final,
+      jatuh_tempo
+    })
+    peubah()
+  }
 
   return (
     <>
@@ -97,11 +116,37 @@ function TabelTagihan({ versi, terpilih, setTerpilih }: Props) {
                     <button className="block text-left font-semibold">
                       {b.nama}
                     </button>
-                    <small className="text-xs text-redup">{b.kelas}</small>
+                    <small className="text-xs text-redup">
+                      {[b.kelas, !b.status_aktif && 'nonaktif']
+                        .filter(Boolean)
+                        .join(',')}
+                    </small>
                   </td>
-                  <td>{b.keterangan}</td>
-                  <td>{tanggal(b.jatuh_tempo)}</td>
-                  <td className="angka">{ubahKeRupiah(b.nominal_final)}</td>
+                  <EditSel
+                    label="Keterangan"
+                    awal={b.keterangan}
+                    tampil={b.keterangan}
+                    penyimpan={(keterangan) => ubah(b, { keterangan })}
+                  />
+                  <EditSel
+                    label="Jatuh Tempo"
+                    awal={b.jatuh_tempo}
+                    tampil={b.jatuh_tempo}
+                    tipe="date"
+                    penyimpan={(jatuh_tempo) => ubah(b, { jatuh_tempo })}
+                  />
+                  <EditSel
+                    label="Nominal Final"
+                    awal={ubahKeRupiah(b.nominal_final)}
+                    tampil={String(b.nominal_final)}
+                    angka
+                    penyimpan={async (teks) => {
+                      const nominal_final = bacaDariRupiah(teks)
+                      if (nominal_final === null)
+                        throw 'Isi nominal wajib angka bulat'
+                      await ubah(b, { nominal_final })
+                    }}
+                  />
                   <td className="angka">
                     {ubahKeRupiah(b.nominal_final - b.sisa)}
                   </td>

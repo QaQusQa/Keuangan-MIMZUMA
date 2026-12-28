@@ -18,6 +18,7 @@ function HalamanTagihan({ versi, peubah }: Props) {
             versi={versi}
             terpilih={terpilih}
             setTerpilih={setTerpilih}
+            peubah={peubah}
           />
         </section>
         {terpilih !== null && (
