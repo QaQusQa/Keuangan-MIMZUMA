@@ -348,7 +348,29 @@ WHERE
 END;
 
 -- Indexing 
-CREATE INDEX idx_nama_siswa ON Siswa(nama COLLATE NOCASE);
+CREATE INDEX idx_nama_siswa ON Siswa (nama COLLATE NOCASE);
 
-CREATE INDEX idx_nomor_tagihan ON Tagihan(siswa_id);
+CREATE INDEX idx_nomor_tagihan ON Tagihan (siswa_id);
 
+-- Guard CHECK
+CREATE TRIGGER tolak_hapus_siswa BEFORE DELETE ON Siswa BEGIN
+SELECT
+    RAISE (
+        ABORT,
+        'Siswa tidak boleh dihapus, hanya dinonaktifkan'
+    );
+CREATE INDEX idx_nomor_pembayaran ON Pembayaran(tagihan_id);
+END;
+
+CREATE TRIGGER tolak_ubah_log BEFORE
+UPDATE ON Audit_Log BEGIN
+SELECT
+    RAISE (ABORT, 'Log tidak boleh diubah');
+
+END;
+
+CREATE TRIGGER tolak_hapus_log BEFORE DELETE ON Audit_Log BEGIN
+SELECT
+    RAISE (ABORT, 'Log tidak boleh dihapus');
+
+END;
