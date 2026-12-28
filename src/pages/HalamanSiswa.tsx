@@ -46,21 +46,22 @@ function HalamanSiswa({ versi, peubah }: Props) {
 
   return (
     <>
-      <section>
-        <header>
-          <h1>Siswa</h1>
+      <section className="isi">
+        <header className="bar">
+          <h1 className="mr-2">Siswa</h1>
           <input
             type="search"
             value={cari}
             onChange={(e) => setCari(e.target.value)}
             placeholder="Cari siswa"
+            className="masukan basis-75"
           />
         </header>
-        <form onSubmit={tambah}>
+        <form onSubmit={tambah} className="form-baris">
           <label>
             Nama
             <input
-              className="bg-amber-600"
+              className="masukan"
               ref={inputElement}
               value={baru.nama}
               onChange={(e) => setBaru({ ...baru, nama: e.target.value })}
@@ -69,7 +70,7 @@ function HalamanSiswa({ versi, peubah }: Props) {
           <label>
             Kelas
             <input
-              className="bg-blue-800"
+              className="masukan"
               value={baru.kelas}
               onChange={(e) => setBaru({ ...baru, kelas: e.target.value })}
             />
@@ -77,17 +78,17 @@ function HalamanSiswa({ versi, peubah }: Props) {
           <label>
             Kontak
             <input
-              className="bg-red-500"
+              className="masukan"
               value={baru.kontak}
               onChange={(e) => setBaru({ ...baru, kontak: e.target.value })}
             />
           </label>
-          <button>Tambah Siswa</button>
+          <button className="tombol-utama">Tambah Siswa</button>
           {galat && galatSimpan && <p role="alert">{galat}</p>}
         </form>
-        <div className="flex-1">
-          <table className="w-full border-separate">
-            <thead className="bg-green-500">
+        <div className="gulung">
+          <table className="tabel">
+            <thead>
               <tr>
                 <th>Nama</th>
                 <th>Kelas</th>
@@ -97,7 +98,7 @@ function HalamanSiswa({ versi, peubah }: Props) {
             </thead>
             <tbody>
               {data?.map((s) => (
-                <tr key={s.id} className="bg-yellow-300 text-black">
+                <tr key={s.id} className={s.status_aktif ? '' : 'text-redup'}>
                   <td>{s.nama}</td>
                   <td>{s.kelas}</td>
                   <td>{s.kontak}</td>

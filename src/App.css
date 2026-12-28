@@ -54,3 +54,64 @@
     @apply font-semibold;
   }
 }
+
+@layer components {
+  /* Halaman */
+  .isi {
+    @apply flex min-w-0 flex-1 flex-col gap-3 p-4;
+  }
+  .bar {
+    @apply flex items-center gap-2;
+  }
+  .gulung {
+    @apply min-h-0 flex-1 border border-kertas bg-kertas rounded-lg overflow-auto;
+  }
+  .galat {
+    @apply text-merah;
+  }
+
+  /* Tombol tombol */
+  .tombol,
+  .tombol-utama {
+    @apply rounded-md border px-3 py-1.5;
+  }
+  .tombol {
+    @apply border-garis;
+  }
+  .tombol-utama {
+    @apply bg-hijau text-kertas;
+  }
+  /* Form  */
+  .form-baris {
+    @apply flex flex-wrap items-end gap-2.5 rounded-lg border border-garis bg-kertas p-3;
+  }
+  .masukan {
+    @apply min-w-0 rounded-md bg-kertas text-tinta px-2 py-1.5 select-text border;
+  }
+  .label {
+    @apply flex flex-col gap-1 text-redup;
+  }
+
+  /* Tabel  */
+  .tabel {
+    @apply w-full border-separate border-spacing-0;
+  }
+  .tabel :is(th, td) {
+    @apply border-b border-garis px-2.5 py-2;
+  }
+  .tabel :is(th, td):not(.angka) {
+    @apply text-left;
+  }
+  .tabel :is(th + th, td + td) {
+    @apply border-l border-l-garis/50;
+  }
+  .tabel tbody {
+    @apply hover:bg-latar;
+  }
+
+  /* Baris di tabel yang terpilih */
+  .terpilih,
+  .tabel tbody tr.terpilih {
+    @apply bg-hijau-muda;
+  }
+}
