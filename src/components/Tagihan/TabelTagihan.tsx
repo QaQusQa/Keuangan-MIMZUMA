@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 import { api, Tagihan } from '../../helpers/api'
 import { useData } from '../../hooks/useData'
-import { bacaDariRupiah, tanggal, ubahKeRupiah } from '../../helpers/format'
+import { bacaDariRupiah, ubahKeRupiah } from '../../helpers/format'
 import EditSel from '../Sel/EditSel'
 
 type Props = {
@@ -154,7 +154,7 @@ function TabelTagihan({ versi, terpilih, setTerpilih, peubah }: Props) {
                     {ubahKeRupiah(b.sisa)}
                   </td>
                   <td
-                    className={`status-${b.status} px-2 py-px text-xs font-semibold whitespace-nowrap`}
+                    className={`status-${b.status} px-2 py-px text-xm font-semibold whitespace-nowrap text-kertas`}
                   >
                     {LABEL_STATUS[b.status]}
                   </td>

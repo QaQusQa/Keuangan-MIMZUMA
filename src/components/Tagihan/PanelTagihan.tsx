@@ -16,6 +16,14 @@ type Props = {
   peubah: () => void
 }
 
+const LABEL_STATUS = {
+  belum: 'Belum bayar',
+  dicicil: 'Dicicil',
+  lunas: 'Lunas',
+  terlambat: 'Terlambat',
+  keringanan: 'Keringanan'
+}
+
 const PANEL =
   'flex w-76 flex-none flex-col gap-3.5 overflow-y-auto p-4 border border-garis border-l'
 
@@ -102,19 +110,30 @@ function PanelTagihan({ id, versi, penutup, peubah }: Props) {
               {tanggal(data.tagihan.jatuh_tempo)}
             </p>
           </div>
-          <button onClick={penutup} className="">
+          <button onClick={penutup} className="tombol-polos">
             Tutup
           </button>
         </header>
-        <div>
-          <span></span>
-          <strong></strong>
+        <div className="grid grid-cols-[1fr_auto] items-center gap-1">
+          <span className="col-span-2 text-redup">Sisa</span>
+          <strong className="text-2xl tabular-nums">
+            {ubahKeRupiah(data.tagihan.sisa)}
+          </strong>
+          <span
+            className={`status-${data.tagihan.status} inline-block text-xs font-semibold whitespace-nowrap px-2 rounded-full text-kertas`}
+          >
+            {LABEL_STATUS[data.tagihan.status]}
+          </span>
           <progress
             className="kemajuan col-span-2"
             max={data.tagihan.nominal_final}
             value={nominal}
           />
-          <small>{}</small>
+          <small className="col-span-2">
+            Terbayar{' '}
+            {ubahKeRupiah(data.tagihan.nominal_final - data.tagihan.sisa)} dari{' '}
+            {ubahKeRupiah(data.tagihan.nominal_final)}
+          </small>
         </div>
 
         {(data.tagihan.sisa > 0 || diedit !== null) && (

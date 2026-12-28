@@ -130,16 +130,16 @@
 
   /* Status acara  */
   .status-belum {
-    @apply bg-kuning-muda text-kuning;
+    @apply bg-kuning-muda;
   }
   .status-dicicil {
-    @apply bg-biru-muda text-biru;
+    @apply bg-biru-muda;
   }
   .status-lunas {
-    @apply bg-hijau-muda text-hijau;
+    @apply bg-hijau-muda;
   }
   .status-terlambat {
-    @apply bg-merah-muda text-merah;
+    @apply bg-merah-muda;
   }
 
   /* Progress pembayaran */
