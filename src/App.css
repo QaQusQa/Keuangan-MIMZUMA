@@ -85,7 +85,7 @@
     @apply bg-biru text-kertas;
   }
   .tombol-polos {
-    @apply text-biru hover:bg-biru-muda rounded-md px-1.5 py-0.5 whitespace-nowrap;
+    @apply text-biru hover:bg-biru-muda rounded-md px-1.5 py-0.5 whitespace-nowrap hover:text-kertas;
   }
   .tombol-bahaya {
     @apply text-merah hover:bg-merah-muda rounded-md px-1.5 py-0.5 whitespace-nowrap;
@@ -129,6 +129,9 @@
   }
 
   /* Status acara  */
+  .status {
+    @apply text-tinta
+  }
   .status-belum {
     @apply bg-kuning-muda;
   }

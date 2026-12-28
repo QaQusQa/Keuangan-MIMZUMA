@@ -75,9 +75,9 @@ function PanelTagihan({ id, versi, penutup, peubah }: Props) {
     }
   }
 
-  async function hapus(pembayaranId: number) {
+  async function hapus(p: Pembayaran) {
     try {
-      await api.hapusPembayaran(pembayaranId)
+      await api.hapusPembayaran(p.id)
       setGalatSimpan('')
       peubah()
     } catch (e) {
@@ -120,7 +120,7 @@ function PanelTagihan({ id, versi, penutup, peubah }: Props) {
             {ubahKeRupiah(data.tagihan.sisa)}
           </strong>
           <span
-            className={`status-${data.tagihan.status} inline-block text-xs font-semibold whitespace-nowrap px-2 rounded-full text-kertas`}
+            className={`status-${data.tagihan.status} inline-block text-xs font-semibold whitespace-nowrap px-2 rounded-full`}
           >
             {LABEL_STATUS[data.tagihan.status]}
           </span>
@@ -207,7 +207,11 @@ function PanelTagihan({ id, versi, penutup, peubah }: Props) {
                 <button onClick={() => edit(d)} className="tombol-polos">
                   Ubah
                 </button>
-                <button className="tombol-polos tombol-bahaya">
+                <button
+                  className="tombol-polos tombol-bahaya"
+                  onBlur={() => setKonfirmasi(null)}
+                  onClick={() => hapus(d)}
+                >
                   {konfirmasi === d.id ? 'Yakin hapus?' : 'Hapus'}
                 </button>
               </span>

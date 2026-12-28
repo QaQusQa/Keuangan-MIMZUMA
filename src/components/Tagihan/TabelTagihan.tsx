@@ -154,7 +154,7 @@ function TabelTagihan({ versi, terpilih, setTerpilih, peubah }: Props) {
                     {ubahKeRupiah(b.sisa)}
                   </td>
                   <td
-                    className={`status-${b.status} px-2 py-px text-xm font-semibold whitespace-nowrap text-kertas`}
+                    className={`status-${b.status} px-2 py-px text-xm font-semibold whitespace-nowrap text-tinta`}
                   >
                     {LABEL_STATUS[b.status]}
                   </td>
