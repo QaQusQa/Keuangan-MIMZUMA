@@ -19,7 +19,7 @@ function ubahTanggalLokal(d = new Date()): string {
 function bacaDariRupiah(teks: string): number | null {
   const isi = teks.trim().replace(/^rp\.?\s*/i, '')
   if (!/^(\d+|\d{1,3}(\.\d{3})+)$/.test(isi)) return null
-  return Number(isi.replace('.', ''))
+  return Number(isi.replace(/\./g, ''))
 }
 
 const tanggal = (iso: string) => tanggalPendek.format(new Date(iso + 'T00:00'))
