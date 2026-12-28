@@ -299,11 +299,9 @@ pub fn daftar_log(db: &Connection, tabel: &str, aksi: &str, halaman: i64) -> Has
         },
     )?;
     let jumlah = db
-        .query_row(
-            &format!("SELECT COUNT(*) {SARING}"),
-            [tabel, aksi],
-            |r| r.get(0),
-        )
+        .query_row(&format!("SELECT COUNT(*) {SARING}"), [tabel, aksi], |r| {
+            r.get(0)
+        })
         .map_err(galat)?;
     Ok(DaftarLog {
         baris,
@@ -418,6 +416,16 @@ pub fn detail_tagihan(db: &Connection, id: i64) -> Hasil<DetailTagihan> {
         tagihan,
         pembayaran,
     })
+}
+
+pub fn hapus_tagihan(db: &Connection, id: i64) -> Hasil<()> {
+    match db.execute("DELETE FROM Tagihan WHERE id = ?1", [id]) {
+        Ok(n) => cek_baris_db(n),
+        Err(e) if e.sqlite_error_code() == Some(rusqlite::ErrorCode::ConstraintViolation) => {
+            Err("Tagihan sudah punya pembayaran, hapus pembayaran dulu".into())
+        }
+        Err(e) => Err(galat(e)),
+    }
 }
 
 // Punya pembayaran

@@ -194,3 +194,50 @@ VALUES
             NEW.jatuh_tempo
         )
     ) END;
+
+CREATE TRIGGER tambah_log_pembayaran AFTER INSERT ON Pembayaran BEGIN
+INSERT INTO
+    Audit_Log (aksi, tabel, baris_id, data_baru)
+VALUES
+    (
+        'tambah',
+        'Pembayaran',
+        NEW.id,
+        json_object (
+            'siswa',
+            nama,
+            'keterangan',
+            keterangan,
+            'tanggal',
+            NEW.tanggal,
+            'nominal',
+            NEW.nominal,
+            'catatan',
+            NEW.catatan
+        )
+        FROM
+            ringkasan_tagihan
+        WHERE
+            id = NEW.tagihan_id
+    ) END;
+
+CREATE TRIGGER ubah_log_pembayaran AFTER INSERT ON Pembayaran BEGIN
+INSERT INTO
+    Audit_Log (aksi, tabel, baris_id, data_lama, data_baru)
+VALUES
+    (
+        'ubah',
+        'Pembayaran',
+        NEW.id,
+        json_object (
+            'siswa',
+            OLD.nama,
+            'kelas',
+            OLD.kelas,
+            'kontak',
+            OLD.kontak,
+            'catatan',
+            OLD.catatan
+        ),
+        json_object ('siswa', NEW.nama, 'kelas')
+    )
