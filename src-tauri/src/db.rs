@@ -430,7 +430,6 @@ pub fn hapus_tagihan(db: &Connection, id: i64) -> Hasil<()> {
 
 // Punya pembayaran
 pub fn simpan_pembayaran(db: &Connection, p: &InputPembayaran) -> Hasil<i64> {
-    println!("Tanggal diterima, {}", p.tanggal);
     cek_nominal(p.nominal)?;
     cek_tanggal(&db, &p.tanggal, false)?;
     let catatan = &p.catatan.trim();

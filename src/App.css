@@ -81,6 +81,13 @@
   .tombol-utama {
     @apply bg-hijau text-kertas;
   }
+  .tombol-polos {
+    @apply text-hijau hover:bg-hijau-muda rounded-md px-1.5 py-0.5 whitespace-nowrap;
+  }
+  .tombol-bahaya {
+    @apply text-merah hover:bg-merah-muda rounded-md px-1.5 py-0.5 whitespace-nowrap;
+  }
+
   /* Form  */
   .form-baris {
     @apply flex flex-wrap items-end gap-2.5 rounded-lg border border-garis bg-kertas p-3;
@@ -90,6 +97,9 @@
   }
   .label {
     @apply flex flex-col gap-1 text-redup;
+  }
+  .angka {
+    @apply text-right tabular-nums whitespace-nowrap;
   }
 
   /* Tabel  */
@@ -113,5 +123,10 @@
   .terpilih,
   .tabel tbody tr.terpilih {
     @apply bg-hijau-muda;
+  }
+
+  /* Progress pembayaran */
+  .kemajuan {
+    @apply h-1.5 w-full appearance-none overflow-hidden bg-garis rounded-full;
   }
 }
