@@ -231,13 +231,69 @@ VALUES
         NEW.id,
         json_object (
             'siswa',
-            OLD.nama,
-            'kelas',
-            OLD.kelas,
-            'kontak',
-            OLD.kontak,
+            (
+                SELECT
+                    nama
+                FROM
+                    Siswa
+                WHERE
+                    id = OLD.siswa_id
+            ),
+            'keterangan',
+            OLD.keterangan,
+            'tanggal',
+            OLD.tanggal,
+            'nominal',
+            OLD.nominal,
             'catatan',
             OLD.catatan
         ),
-        json_object ('siswa', NEW.nama, 'kelas')
-    )
+        json_object (
+            'siswa',
+            (
+                SELECT
+                    nama
+                FROM
+                    Siswa
+                WHERE
+                    id = NEW.siswa_id
+            ),
+            'keterangan',
+            NEW.keterangan,
+            'tanggal',
+            NEW.tanggal,
+            'nominal',
+            NEW.nominal,
+            'catatan',
+            NEW.catatan
+        )
+    ) END;
+
+CREATE TRIGGER hapus_log_pembayaran AFTER DELETE ON Pembayaran BEGIN
+INSERT INTO
+    Audit_Log (aksi, tabel, baris_id, data_lama)
+VALUES
+    (
+        'hapus',
+        'Pembayaran',
+        NEW.id,
+        json_object (
+            'nama',
+            (
+                SELECT
+                    nama
+                FROM
+                    Siswa
+                WHERE
+                    id = OLD.id
+            ),
+            'keterangan',
+            keterangan,
+            'tanggal',
+            OLD.tanggal,
+            'nominal',
+            OLD.nominal,
+            'catatan',
+            OLD.catatan
+        )
+    ) END;
