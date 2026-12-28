@@ -195,6 +195,33 @@ VALUES
         )
     ) END;
 
+CREATE TRIGGER hapus_log_tagihan AFTER DELETE ON Tagihan BEGIN
+INSERT INTO
+    Audit_Log (aksi, tabel, baris_id, data_lama)
+VALUES
+    (
+        'hapus',
+        'Tagihan',
+        NEW.id,
+        json_object (
+            'siswa',
+            (
+                SELECT
+                    nama
+                FROM
+                    Siswa
+                WHERE
+                    id = NEW.siswa_id
+            ),
+            'keterangan',
+            OLD.keterangan,
+            'nominal_final',
+            OLD.nominal_final,
+            'jatuh_tempo',
+            OLD.jatuh_tempo
+        )
+    ) END;
+
 CREATE TRIGGER tambah_log_pembayaran AFTER INSERT ON Pembayaran BEGIN
 INSERT INTO
     Audit_Log (aksi, tabel, baris_id, data_baru)
