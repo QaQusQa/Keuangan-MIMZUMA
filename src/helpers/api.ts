@@ -128,5 +128,9 @@ export const api = {
   simpanPembayaran: (input: InputPembayaran) =>
     invoke<number>('simpan_pembayaran', { input }),
   hapusPembayaran: (id: number) => invoke<void>('hapus_pembayaran', { id }),
-  kalender: (bulan: String) => invoke<Acara[]>('kalender', { bulan })
+  kalender: (bulan: String) => invoke<Acara[]>('kalender', { bulan }),
+  imporDariExcel: async (file: File) =>
+    invoke<number>('impor_dari_excel', {
+      isi: Array.from(new Uint8Array(await file.arrayBuffer()))
+    })
 }
