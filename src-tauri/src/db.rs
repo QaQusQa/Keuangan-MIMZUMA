@@ -279,7 +279,7 @@ pub fn daftar_log(db: &Connection, tabel: &str, aksi: &str, halaman: i64) -> Has
     let baris = cek_full_tabel(
         db,
         &format!(
-            "SELECT id, waktu, aksi, tabel, data_lama, data_baru {SARING} ORDER BY id LIMIT ?3 OFFSET ?4"
+            "SELECT id, waktu, aksi, tabel, data_lama, data_baru {SARING} ORDER BY id DESC LIMIT ?3 OFFSET ?4"
         ),
         params![
             tabel,
@@ -422,7 +422,7 @@ pub fn hapus_tagihan(db: &Connection, id: i64) -> Hasil<()> {
     match db.execute("DELETE FROM Tagihan WHERE id = ?1", [id]) {
         Ok(n) => cek_baris_db(n),
         Err(e) if e.sqlite_error_code() == Some(rusqlite::ErrorCode::ConstraintViolation) => {
-            Err("Tagihan sudah punya pembayaran, hapus pembayaran dulu".into())
+            Err("Tagihan sudah punya pembayaran, hapus pembayarannya dulu".into())
         }
         Err(e) => Err(galat(e)),
     }

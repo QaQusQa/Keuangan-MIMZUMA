@@ -176,7 +176,7 @@ fn hapus_dibatasi() {
     assert!(
         hapus_tagihan(&db, t)
             .unwrap_err()
-            .contains("Hapus pembayarannya dulu")
+            .contains("hapus pembayarannya dulu")
     );
     assert!(db.execute("DELETE FROM Siswa", []).is_err());
     hapus_pembayaran(&db, p).unwrap();
@@ -196,9 +196,9 @@ fn setiap_perubahan_tercatat_di_log() {
     let t = tagihan(&db, s, 1000, "2026-01-01").unwrap();
     let p = bayar(&db, None, t, 600).unwrap();
     bayar(&db, Some(p), t, 700).unwrap();
-    bayar(&db, Some(p), t, 700).unwrap(); // tidak ada yang berubah, tidak dicatat
+    bayar(&db, Some(p), t, 700).unwrap();
     db.execute("UPDATE Pembayaran SET nominal = 800", [])
-        .unwrap(); // SQL langsung tetap dicatat
+        .unwrap(); 
     hapus_pembayaran(&db, p).unwrap();
     hapus_tagihan(&db, t).unwrap();
     set_siswa_aktif(&db, s, false).unwrap();
