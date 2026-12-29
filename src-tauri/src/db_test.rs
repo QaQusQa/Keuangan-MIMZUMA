@@ -198,7 +198,7 @@ fn setiap_perubahan_tercatat_di_log() {
     bayar(&db, Some(p), t, 700).unwrap();
     bayar(&db, Some(p), t, 700).unwrap();
     db.execute("UPDATE Pembayaran SET nominal = 800", [])
-        .unwrap(); 
+        .unwrap();
     hapus_pembayaran(&db, p).unwrap();
     hapus_tagihan(&db, t).unwrap();
     set_siswa_aktif(&db, s, false).unwrap();
@@ -230,7 +230,7 @@ fn setiap_perubahan_tercatat_di_log() {
         ubah.data_baru
             .as_ref()
             .unwrap()
-            .contains("\"siswa\":\"Budi\"")
+            .contains("\"siswa\":\"Qaqa\"")
     );
     assert_eq!(daftar_log(&db, "Pembayaran", "ubah", 0).unwrap().jumlah, 2);
     assert!(db.execute("DELETE FROM Audit_Log", []).is_err());
