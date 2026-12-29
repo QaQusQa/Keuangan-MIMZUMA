@@ -22,6 +22,7 @@ impl Db {
 // fn greet(name: &str) -> String {
 //     format!("Hello, {}! You've been greeted from Rust!", name)
 // }
+
 #[tauri::command(async)]
 fn daftar_siswa(db: State<Db>, cari: String) -> Hasil<Vec<Siswa>> {
     db::daftar_siswa(&db.ambil(), &cari)
@@ -77,6 +78,11 @@ fn kalender(db: State<Db>, bulan: String) -> Hasil<Vec<Acara>> {
     db::kalender(&db.ambil(), &bulan)
 }
 
+#[tauri::command(async)] 
+fn impor_dari_excel(db : State<Db>, isi: Vec<u8>) -> Hasil<usize> {
+    db::impor_dari_excel(&mut db.0.lock().unwrap(), &isi)
+} 
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -104,7 +110,8 @@ pub fn run() {
             detail_tagihan,
             simpan_pembayaran,
             hapus_pembayaran,
-            kalender
+            kalender,
+            impor_dari_excel
         ])
         .run(tauri::generate_context!())
         .expect("Aplikasi gagal dijalankan");

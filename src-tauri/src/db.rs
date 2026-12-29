@@ -480,6 +480,19 @@ pub fn kalender(db: &Connection, bulan: &str) -> Hasil<Vec<Acara>> {
     })
 }
 
+// Baca file excel
+pub fn impor_dari_excel(db: &mut Connection, isi: &[u8]) -> Hasil<usize> {
+    let siswa = crate::fromExcel::baca_excel(isi)?;
+
+    let txx = db.transaction().map_err(galat)?;
+
+    for s in &siswa {
+        simpan_siswa(&txx, s)?;
+    }
+    txx.commit().map_err(galat)?;
+    Ok(siswa.len())
+}
+
 #[cfg(test)]
 #[path = "db_test.rs"]
 mod test;
