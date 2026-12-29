@@ -185,7 +185,11 @@ fn cek_full_tabel<T>(
 }
 
 fn cek_pola(cari: &str) -> String {
-    format!("%{cari}%")
+    let aman = cari
+        .replace("\\", r"\\")
+        .replace("%", r"\%")
+        .replace("_", r"\_");
+    format!("%{aman}%")
 }
 
 fn cek_nominal(i: i64) -> Hasil<()> {
