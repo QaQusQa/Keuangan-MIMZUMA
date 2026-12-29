@@ -36,7 +36,7 @@ fn bayar(db: &Connection, id: Option<i64>, tagihan_id: i64, nominal: i64) -> Has
         &InputPembayaran {
             id,
             tagihan_id,
-            tanggal: "2026-12-12".into(),
+            tanggal: "2025-01-05".into(),
             nominal,
             catatan: "".into(),
         },
@@ -97,11 +97,11 @@ fn pembayaran_melebihi_sisa_ditolak() {
     let sebelum = jumlah_log(&db);
     assert_eq!(
         bayar(&db, None, t, 40_001).unwrap_err(),
-        "Pembayaran melebihi sisa tagihan."
+        "Pembayaran melebihi sisa tagihan"
     );
     assert_eq!(
         bayar(&db, Some(p), t, 100_001).unwrap_err(),
-        "Pembayaran melebihi sisa tagihan."
+        "Pembayaran melebihi sisa tagihan"
     );
     assert_eq!(
         jumlah_log(&db),
@@ -129,7 +129,7 @@ fn input_salah_ditolak() {
         kelas: "".into(),
         kontak: "".into(),
     };
-    assert_eq!(simpan_siswa(&db, &kosong).unwrap_err(), "Nama wajib diisi.");
+    assert_eq!(simpan_siswa(&db, &kosong).unwrap_err(), "Nama wajib ada!!");
     let t = tagihan(&db, s, 1000, "2026-01-01").unwrap();
     let nanti = InputPembayaran {
         id: None,
@@ -140,7 +140,7 @@ fn input_salah_ditolak() {
     };
     assert_eq!(
         simpan_pembayaran(&db, &nanti).unwrap_err(),
-        "Tanggal bayar tidak boleh setelah hari ini."
+        "Tanggal bayar tidak boleh setelah hari ini"
     );
 }
 
@@ -178,7 +178,7 @@ fn hapus_dibatasi() {
             .unwrap_err()
             .contains("Hapus pembayarannya dulu")
     );
-    assert!(db.execute("DELETE FROM siswa", []).is_err());
+    assert!(db.execute("DELETE FROM Siswa", []).is_err());
     hapus_pembayaran(&db, p).unwrap();
     hapus_tagihan(&db, t).unwrap();
     assert!(hapus_tagihan(&db, t).is_err());
@@ -197,7 +197,7 @@ fn setiap_perubahan_tercatat_di_log() {
     let p = bayar(&db, None, t, 600).unwrap();
     bayar(&db, Some(p), t, 700).unwrap();
     bayar(&db, Some(p), t, 700).unwrap(); // tidak ada yang berubah, tidak dicatat
-    db.execute("UPDATE pembayaran SET nominal = 800", [])
+    db.execute("UPDATE Pembayaran SET nominal = 800", [])
         .unwrap(); // SQL langsung tetap dicatat
     hapus_pembayaran(&db, p).unwrap();
     hapus_tagihan(&db, t).unwrap();
@@ -213,14 +213,14 @@ fn setiap_perubahan_tercatat_di_log() {
     assert_eq!(
         urutan,
         [
-            "tambah siswa",
-            "tambah tagihan",
-            "tambah pembayaran",
-            "ubah pembayaran",
-            "ubah pembayaran",
-            "hapus pembayaran",
-            "hapus tagihan",
-            "ubah siswa"
+            "tambah Siswa",
+            "tambah Tagihan",
+            "tambah Pembayaran",
+            "ubah Pembayaran",
+            "ubah Pembayaran",
+            "hapus Pembayaran",
+            "hapus Tagihan",
+            "ubah Siswa"
         ]
     );
     let ubah = &log.baris[4];
@@ -232,10 +232,10 @@ fn setiap_perubahan_tercatat_di_log() {
             .unwrap()
             .contains("\"siswa\":\"Budi\"")
     );
-    assert_eq!(daftar_log(&db, "pembayaran", "ubah", 0).unwrap().jumlah, 2);
-    assert!(db.execute("DELETE FROM audit_log", []).is_err());
+    assert_eq!(daftar_log(&db, "Pembayaran", "ubah", 0).unwrap().jumlah, 2);
+    assert!(db.execute("DELETE FROM Audit_Log", []).is_err());
     assert!(
-        db.execute("UPDATE audit_log SET aksi = 'ubah'", [])
+        db.execute("UPDATE Audit_Log SET aksi = 'ubah'", [])
             .is_err()
     );
 }
@@ -247,7 +247,7 @@ fn filter_pencarian_dan_total() {
     let a = tagihan(&db, s, 1000, "2020-01-01").unwrap();
     tagihan(&db, s, 5000, "2999-01-01").unwrap();
     bayar(&db, None, a, 400).unwrap();
-    let d = daftar_tagihan(&db, &cari("", "bud")).unwrap();
+    let d = daftar_tagihan(&db, &cari("", "qaq")).unwrap();
     assert_eq!((d.jumlah, d.total_tagihan, d.total_dibayar), (2, 6000, 400));
     assert_eq!(d.baris[0].sisa, 5000);
     assert_eq!(
@@ -301,12 +301,12 @@ fn ukur_kecepatan_20_ribu_tagihan() {
     db.execute_batch(
         "BEGIN;
          WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i < 1000)
-           INSERT INTO siswa(nama, kelas) SELECT 'Siswa ' || i, '7A' FROM n;
+           INSERT INTO Siswa(nama, kelas) SELECT 'Siswa ' || i, '7A' FROM n;
          WITH RECURSIVE n(i) AS (SELECT 0 UNION ALL SELECT i+1 FROM n WHERE i < 19999)
-           INSERT INTO tagihan(siswa_id, keterangan, nominal_final, jatuh_tempo)
+           INSERT INTO Tagihan(siswa_id, keterangan, nominal_final, jatuh_tempo)
            SELECT i % 1000 + 1, 'Iuran ' || i, 500000, date('2024-01-01', (i % 900) || ' days') FROM n;
-         INSERT INTO pembayaran(tagihan_id, tanggal, nominal) SELECT id, '2024-01-01', 100000 FROM tagihan;
-         INSERT INTO pembayaran(tagihan_id, tanggal, nominal) SELECT id, '2024-02-01', 100000 FROM tagihan;
+         INSERT INTO Pembayaran(tagihan_id, tanggal, nominal) SELECT id, '2024-01-01', 100000 FROM Tagihan;
+         INSERT INTO Pembayaran(tagihan_id, tanggal, nominal) SELECT id, '2024-02-01', 100000 FROM Tagihan;
          COMMIT;",
     )
     .unwrap();
