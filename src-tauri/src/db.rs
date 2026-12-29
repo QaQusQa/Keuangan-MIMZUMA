@@ -482,7 +482,7 @@ pub fn kalender(db: &Connection, bulan: &str) -> Hasil<Vec<Acara>> {
 
 // Baca file excel
 pub fn impor_dari_excel(db: &mut Connection, isi: &[u8]) -> Hasil<usize> {
-    let siswa = crate::fromExcel::baca_excel(isi)?;
+    let siswa = crate::from_excel::baca_excel(isi)?;
 
     let txx = db.transaction().map_err(galat)?;
 
