@@ -1,5 +1,6 @@
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
 mod db;
+mod fromExcel;
 
 use db::*;
 use rusqlite::Connection;
