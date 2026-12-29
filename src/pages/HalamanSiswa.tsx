@@ -1,4 +1,4 @@
-import { useRef, useState, type SubmitEvent } from 'react'
+import { ChangeEvent, useRef, useState, type SubmitEvent } from 'react'
 import { api, Siswa } from '../helpers/api'
 import { useData } from '../hooks/useData'
 
@@ -46,6 +46,22 @@ function HalamanSiswa({ versi, peubah }: Props) {
     }
   }
 
+  async function importDariExcel(e: ChangeEvent<HTMLInputElement>) {
+    const input = e.currentTarget
+    const file = input.files?.[0]
+
+    if (!file) return
+    try {
+      await api.imporDariExcel(file)
+      setGalatSimpan('')
+      peubah()
+    } catch (e) {
+      setGalatSimpan(String(e))
+    } finally {
+      input.value = ''
+    }
+  }
+
   return (
     <>
       <section className="isi">
@@ -58,6 +74,15 @@ function HalamanSiswa({ versi, peubah }: Props) {
             placeholder="Cari siswa"
             className="masukan basis-75"
           />
+          <label className="ml-auto flex items-center gap-2 text-sm text-redup">
+            Import dari excel .xlsx
+            <input
+              type="file"
+              accept=".xlsx"
+              onChange={importDariExcel}
+              className="masukan"
+            />
+          </label>
         </header>
         <form onSubmit={tambah} className="form-baris">
           <label>
@@ -86,7 +111,7 @@ function HalamanSiswa({ versi, peubah }: Props) {
             />
           </label>
           <button className="tombol-utama">Tambah Siswa</button>
-          {galat || galatSimpan && <p role="alert">{galat}</p>}
+          {galat || (galatSimpan && <p role="alert">{galat}</p>)}
         </form>
         <div className="gulung">
           <table className="tabel">
