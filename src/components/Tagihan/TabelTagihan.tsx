@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useState, useDeferredValue } from 'react'
 
-import { api, Tagihan } from '../../helpers/api'
+import { api, FilterTagihan, Tagihan } from '../../helpers/api'
 import { useData } from '../../hooks/useData'
 import { bacaDariRupiah, ubahKeRupiah } from '../../helpers/format'
 import EditSel from '../Sel/EditSel'
+import NavigasiHalaman from '../../pages/NavigasiHalaman'
 
 type Props = {
   versi: number
@@ -24,17 +25,18 @@ function TabelTagihan({ versi, terpilih, setTerpilih, peubah }: Props) {
   const [cari, setCari] = useState('')
   const [status, setStatus] = useState('')
   const [halaman, setHalaman] = useState(0)
+  const [filter, setFilter] = useState<FilterTagihan>({
+    cari: '',
+    status: '',
+    urut: 'jatuh_tempo',
+    menurun: true,
+    halaman: 0
+  })
 
+  const tundaFilter = useDeferredValue(filter)
   const { data, galat } = useData(
-    () =>
-      api.daftarTagihan({
-        cari,
-        status,
-        urut: 'jatuh_tempo',
-        menurun: true,
-        halaman
-      }),
-    [cari, status, halaman, versi]
+    () => api.daftarTagihan(tundaFilter),
+    [tundaFilter, versi]
   )
 
   async function ubah(t: Tagihan, perubahan: Partial<Tagihan>) {
@@ -51,6 +53,10 @@ function TabelTagihan({ versi, terpilih, setTerpilih, peubah }: Props) {
       jatuh_tempo
     })
     peubah()
+  }
+
+  function saring(ubah: Partial<FilterTagihan>) {
+    setFilter((f) => ({ ...f, halaman: 0, ...ubah }))
   }
 
   return (
@@ -174,6 +180,14 @@ function TabelTagihan({ versi, terpilih, setTerpilih, peubah }: Props) {
           </table>
         )}
       </div>
+      {data && (
+        <NavigasiHalaman
+          halaman={filter.halaman}
+          perHalaman={data.per_halaman}
+          jumlah={data.jumlah}
+          pindahHalaman={(halaman) => saring({ halaman })}
+        />
+      )}
     </>
   )
 }
