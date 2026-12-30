@@ -3,6 +3,8 @@ import { api, type Log } from '../helpers/api'
 import { useData } from '../hooks/useData'
 import { tanggal, ubahKeRupiah, waktu } from '../helpers/format'
 
+import NavigasiHalaman from './NavigasiHalaman'
+
 type Data = Record<string, string | number>
 
 const LABEL: Record<string, string> = {
@@ -138,6 +140,14 @@ function HalamanLog({ versi }: Props) {
             </p>
           )}
         </div>
+        {data && (
+          <NavigasiHalaman
+            halaman={filter.halaman}
+            jumlah={data.jumlah}
+            perHalaman={data.per_halaman}
+            pindahHalaman={(halaman) => setFilter({ ...filter, halaman })}
+          />
+        )}
       </section>
     </>
   )

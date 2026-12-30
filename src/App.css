@@ -72,6 +72,9 @@
   .kosong {
     @apply px-4 py-10 text-center text-redup;
   }
+  .halaman {
+    @apply flex items-center justify-end gap-2.5;
+  }
 
   /* Tombol tombol */
   .tombol,
@@ -130,7 +133,7 @@
 
   /* Status acara  */
   .status {
-    @apply text-tinta
+    @apply text-tinta;
   }
   .status-belum {
     @apply bg-kuning-muda;
