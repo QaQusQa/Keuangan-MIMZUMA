@@ -2,7 +2,7 @@ import { useState, useDeferredValue } from 'react'
 
 import { api, FilterTagihan, Tagihan } from '../../helpers/api'
 import { useData } from '../../hooks/useData'
-import { bacaDariRupiah, ubahKeRupiah } from '../../helpers/format'
+import { bacaDariRupiah, ubahKeRupiah, tanggal } from '../../helpers/format'
 import EditSel from '../Sel/EditSel'
 import NavigasiHalaman from '../../pages/NavigasiHalaman'
 
@@ -22,9 +22,6 @@ const LABEL_STATUS = {
 }
 
 function TabelTagihan({ versi, terpilih, setTerpilih, peubah }: Props) {
-  const [cari, setCari] = useState('')
-  const [status, setStatus] = useState('')
-  const [halaman, setHalaman] = useState(0)
   const [filter, setFilter] = useState<FilterTagihan>({
     cari: '',
     status: '',
@@ -64,19 +61,17 @@ function TabelTagihan({ versi, terpilih, setTerpilih, peubah }: Props) {
       <div className="bar">
         <input
           type="search"
-          value={cari}
+          value={filter.cari}
           onChange={(e) => {
-            setCari(e.target.value)
-            setHalaman(0)
+            saring({ cari: e.target.value })
           }}
           placeholder="Cari nama, kelas, atau keterangan"
           className="masukan basis-75"
         />
         <select
-          value={status}
+          value={filter.status}
           onChange={(e) => {
-            setStatus(e.target.value)
-            setHalaman(0)
+            saring({ status: e.target.value })
           }}
           className="masukan"
         >
@@ -136,8 +131,8 @@ function TabelTagihan({ versi, terpilih, setTerpilih, peubah }: Props) {
                   />
                   <EditSel
                     label="Jatuh Tempo"
-                    awal={b.jatuh_tempo}
-                    tampil={b.jatuh_tempo}
+                    awal={tanggal(b.jatuh_tempo)}
+                    tampil={tanggal(b.jatuh_tempo)}
                     tipe="date"
                     penyimpan={(jatuh_tempo) => ubah(b, { jatuh_tempo })}
                   />
@@ -179,13 +174,20 @@ function TabelTagihan({ versi, terpilih, setTerpilih, peubah }: Props) {
             </tfoot>
           </table>
         )}
+        {data?.jumlah === 0 && (
+          <p className="kosong">
+            {filter.cari || filter.status
+              ? 'Tidak ada tagihan yang cocok'
+              : 'Belum ada tagihan '}
+          </p>
+        )}
       </div>
       {data && (
         <NavigasiHalaman
           halaman={filter.halaman}
           perHalaman={data.per_halaman}
           jumlah={data.jumlah}
-          pindahHalaman={(halaman) => saring({ halaman })}
+          pindahHalaman={(hal) => saring({ halaman: hal })}
         />
       )}
     </>
