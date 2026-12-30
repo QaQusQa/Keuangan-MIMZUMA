@@ -3,6 +3,7 @@ import { useState } from 'react'
 import FormTagihan from '../components/Tagihan/FormTagihan'
 import PanelTagihan from '../components/Tagihan/PanelTagihan'
 import TabelTagihan from '../components/Tagihan/TabelTagihan'
+import AnalitikTagihan from '../components/Tagihan/AnalitikTagihan'
 
 type Props = { versi: number; peubah: () => void }
 
@@ -14,6 +15,7 @@ function HalamanTagihan({ versi, peubah }: Props) {
       <div className="flex h-full min-w-0 flex-1">
         <section className="isi">
           <FormTagihan peubah={peubah} />
+          <AnalitikTagihan versi={versi} />
           <TabelTagihan
             versi={versi}
             terpilih={terpilih}

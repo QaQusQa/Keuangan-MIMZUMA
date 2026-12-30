@@ -32,7 +32,7 @@ function AnalitikTagihan({ versi }: Props) {
 
   return (
     <>
-      <section>
+      <section className="flex flex-none flex-wrap items-center border border-garis bg-kertas px-4 py-3 gap-x-10 gap-y-3 rounded-lg">
         <svg
           viewBox="0 0 66 66"
           role="img"
@@ -43,7 +43,7 @@ function AnalitikTagihan({ versi }: Props) {
             cy={33}
             r={32}
             strokeWidth={1}
-            className="fill-hijau-muda"
+            className="fill-biru-muda"
           />
           <circle
             cx={33}
@@ -53,25 +53,27 @@ function AnalitikTagihan({ versi }: Props) {
             pathLength={100}
             strokeDasharray={`${persentase} 100`}
             fill="none"
-            className="stroke-hijau transition-[stroke-dasharray]"
+            className="stroke-biru transition-[stroke-dasharray]"
           />
         </svg>
-        <dl>
+        <dl className="flex flex-wrap gap-y-3 gap-x-10">
           <div>
-            <dt></dt>
-            <dd></dd>
+            <dt className="text-redup">Total Tagihan</dt>
+            <dd className="text-xl font-semibold">{ubahKeRupiah(total)}</dd>
           </div>
           <div>
-            <dt>
-              <span>Terbayar {persentase} %</span>
+            <dt className="flex items-center text-redup gap-1.5">
+              <span className="size-3 rounded-sm bg-biru" />
+              Terbayar {persentase} %
             </dt>
-            <dd>{ubahKeRupiah(dibayar)}</dd>
+            <dd className="text-xl font-semibold">{ubahKeRupiah(dibayar)}</dd>
           </div>
           <div>
-            <dt>
-              <span>Sisa</span>
+            <dt className="flex items-center text-redup gap-1.5">
+              <span className="size-3 rounded-sm bg-biru-muda" />
+              Sisa
             </dt>
-            <dd>{ubahKeRupiah(sisa)}</dd>
+            <dd className="text-xl font-semibold">{ubahKeRupiah(sisa)}</dd>
           </div>
         </dl>
       </section>
