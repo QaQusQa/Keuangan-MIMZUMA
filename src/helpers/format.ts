@@ -22,7 +22,12 @@ function bacaDariRupiah(teks: string): number | null {
   return Number(isi.replace(/\./g, ''))
 }
 
+function ketikNominal(teks: string): string {
+  const angka = teks.split(',')[0].replace(/\D/g, '').slice(0, 12)
+  return angka && angkaLengkap.format(Number(angka))
+}
+
 const tanggal = (iso: string) => tanggalPendek.format(new Date(iso + 'T00:00'))
 const waktu = (iso: string) => waktuLengkap.format(new Date(iso))
 
-export { ubahKeRupiah, ubahTanggalLokal, bacaDariRupiah, tanggal, waktu }
+export { ubahKeRupiah, ubahTanggalLokal, bacaDariRupiah, ketikNominal, tanggal, waktu }

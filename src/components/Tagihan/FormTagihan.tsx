@@ -1,10 +1,13 @@
 import { useState, type SubmitEvent } from 'react'
 
 import { api } from '../../helpers/api'
-import { bacaDariRupiah, ubahTanggalLokal } from '../../helpers/format'
+import { bacaDariRupiah, ubahTanggalLokal, ketikNominal } from '../../helpers/format'
 import { useData } from '../../hooks/useData'
 
 type Props = { peubah: () => void }
+
+// const IURAN_PEMBANGUNAN = {nama : "iuran_pembangunan", nominal_final: 500000, jatuh_tempo : 31/12/2027}
+// const IURAN_BUlANAN = {nama : "iuran_bulanan", nominal_final: 100000, jatuh_tempo: 1/{bulan_selanjutnya}/2027}
 
 function FormTagihan({ peubah }: Props) {
   const [galat, setGalat] = useState('')
@@ -81,7 +84,7 @@ function FormTagihan({ peubah }: Props) {
           Nominal
           <input
             value={nominal}
-            onChange={(e) => setNominal(e.target.value)}
+            onChange={(e) => setNominal(ketikNominal(e.target.value))}
             className="masukan angka"
             placeholder="200.0000"
           />
