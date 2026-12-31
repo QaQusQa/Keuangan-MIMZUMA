@@ -258,7 +258,7 @@ pub fn daftar_siswa(db: &Connection, cari: &str) -> Hasil<Vec<Siswa>> {
     cek_full_tabel(
         db,
         "
-        SELECT id, nama, kelas, kontak, status_aktif FROM Siswa WHERE nama LIKE ?1 OR kelas LIKE ?1 ORDER BY nama DESC;
+        SELECT id, nama, kelas, kontak, status_aktif FROM Siswa WHERE nama LIKE ?1 OR kelas LIKE ?1 ORDER BY kelas COLLATE NOCASE, nama COLLATE NOCASE;
     ",
         [cek_pola(cari)],
         |r| {
@@ -343,6 +343,7 @@ fn baca_tagihan(r: &Row) -> rusqlite::Result<Tagihan> {
 pub fn daftar_tagihan(db: &Connection, f: &FilterTagihan) -> Hasil<DaftarTagihan> {
     const SARING: &str = "FROM ringkasan_tagihan WHERE (nama LIKE ?1 OR kelas LIKE ?1 OR keterangan LIKE ?1) AND (?2 = '' OR status = ?2)";
     let urut = match f.urut.as_str() {
+        "kelas" => "kelas COLLATE NOCASE, nama COLLATE NOCASE, jatuh_tempo",
         "nama" => "nama COLLATE NOCASE",
         "nominal_final" => "nominal_final",
         "dibayar" => "dibayar",

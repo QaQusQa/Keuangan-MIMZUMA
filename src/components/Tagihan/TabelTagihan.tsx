@@ -25,7 +25,7 @@ function TabelTagihan({ versi, terpilih, setTerpilih, peubah }: Props) {
   const [filter, setFilter] = useState<FilterTagihan>({
     cari: '',
     status: '',
-    urut: 'jatuh_tempo',
+    urut: 'kelas',
     menurun: true,
     halaman: 0
   })
