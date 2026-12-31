@@ -1,4 +1,4 @@
-import { useState, type SubmitEvent } from 'react'
+import { useState, type SubmitEvent, type KeyboardEvent } from 'react'
 
 import { api } from '../../helpers/api'
 import {
@@ -9,12 +9,10 @@ import {
   bulanTahun
 } from '../../helpers/format'
 import { useData } from '../../hooks/useData'
-// const IURAN_PEMBANGUNAN = {nama : "iuran_pembangunan", nominal_final: 500000, jatuh_tempo : 31/12/2027}
-// const IURAN_BUlANAN = {nama : "iuran_bulanan", nominal_final: 100000, jatuh_tempo: 1/{bulan_selanjutnya}/2027}
+
 type Props = { peubah: () => void }
 
-// const IURAN_PEMBANGUNAN = {nama : "iuran_pembangunan", nominal_final: 500000, jatuh_tempo : 31/12/2027}
-// const IURAN_BUlANAN = {nama : "iuran_bulanan", nominal_final: 100000, jatuh_tempo: 1/{bulan_selanjutnya}/2027}
+const SEMUA = 'semua'
 
 const IURAN_TETAP = {
   bulanan: {
@@ -44,6 +42,19 @@ function FormTagihan({ peubah }: Props) {
   const [keterangan, setKeterangan] = useState('')
 
   const [jenis, setJenis] = useState<Jenis>('')
+  const [bukaDaftar, setBukaDaftar] = useState(false)
+  const [cari, setCari] = useState('')
+  const [sorot, setSorot] = useState(0)
+  const [pesan, setPesan] = useState('')
+
+  const kata = siswaID === '' ? cari.trim().toLowerCase() : ''
+  const pilihan = [
+    { id: SEMUA, teks: `Semua siswa aktif (${siswaAktif.length})` },
+    ...siswaAktif.map((m) => ({
+      id: String(m.id),
+      teks: `${m.nama} - ${m.kelas}`
+    }))
+  ].filter((p) => p.teks.toLowerCase().includes(kata))
 
   async function simpan(e: SubmitEvent) {
     e.preventDefault()
@@ -52,17 +63,30 @@ function FormTagihan({ peubah }: Props) {
     if (nominal_final === null) return setGalat('Nominal harus angka bulat')
 
     try {
-      await api.simpanTagihan({
-        id: null,
-        siswa_id: Number(siswaID),
-        keterangan,
-        nominal_final,
-        jatuh_tempo: tempo
-      })
+      const isi = { keterangan, nominal_final, jatuh_tempo: tempo }
+      if (siswaID === SEMUA) {
+        const proses = await api.simpanKeSemuaSiswa(isi)
+        const dilewati = siswaAktif.length - proses
+        setPesan(
+          `Iuran dibuat untuk ${proses} siswa siswi` +
+            (dilewati > 0 ? `, ${dilewati} dilewati karena sudah punya` : '')
+        )
+      } else {
+        await api.simpanTagihan({
+          id: null,
+          siswa_id: Number(siswaID),
+          keterangan,
+          nominal_final,
+          jatuh_tempo: tempo
+        })
+      }
       setSiswaID('')
       setKeterangan('')
       setNominal('')
       setTempo('')
+      setJenis('')
+      setCari('')
+      setGalat('')
       peubah()
     } catch (e) {
       console.log(setGalat(String(e)))
@@ -75,7 +99,7 @@ function FormTagihan({ peubah }: Props) {
       setKeterangan(IURAN_TETAP[jenis].keterangan(new Date(iso + 'T00:00')))
   }
 
-  function pilih(j: Jenis) {
+  function pilihJenis(j: Jenis) {
     setJenis(j)
     if (j === '') {
       setKeterangan('')
@@ -92,6 +116,26 @@ function FormTagihan({ peubah }: Props) {
     setTempo(ubahTanggalLokal(batas))
   }
 
+  function pilihSiswa(p: { id: string; teks: string }) {
+    setSiswaID(p.id)
+    setCari(p.teks)
+    setBukaDaftar(false)
+  }
+
+  function tombolSiswa(e: KeyboardEvent) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault()
+      if (!bukaDaftar) return setBukaDaftar(true)
+      const arah = e.key === 'ArrowDown' ? 1 : -1
+      setSorot(Math.max(0, Math.min(pilihan.length - 1, sorot + arah)))
+    }
+    if (e.key === 'Enter' && bukaDaftar) {
+      e.preventDefault()
+      if (pilihan[sorot]) pilihSiswa(pilihan[sorot])
+    }
+    if (e.key === 'Escape') setBukaDaftar(false)
+  }
+
   if (siswaAktif.length === 0) {
     return (
       <div className="form-baris">
@@ -106,26 +150,66 @@ function FormTagihan({ peubah }: Props) {
   return (
     <>
       <form onSubmit={simpan} className="form-baris">
-        <label className="label basis-38">
-          Siswa
-          <select
-            value={siswaID}
-            onChange={(e) => setSiswaID(e.target.value)}
-            className="masukan "
-          >
-            <option value="">Pilih Siswa</option>
-            {siswaAktif?.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.nama} - {s.kelas}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="label basis-38 relative">
+          <label htmlFor="siswa">Siswa</label>
+          <input
+            id="siswa"
+            role="combobox"
+            aria-expanded={bukaDaftar}
+            aria-controls="daftar-siswa"
+            autoComplete="off"
+            value={cari}
+            placeholder="Ketik nama atau pilih semua"
+            onChange={(e) => {
+              setCari(e.target.value)
+              setSiswaID('')
+              setSorot(0)
+              setBukaDaftar(true)
+            }}
+            onFocus={(e) => e.target.select()}
+            onClick={() => {
+              setSorot(0)
+              setBukaDaftar(true)
+            }}
+            onBlur={() => setBukaDaftar(false)}
+            onKeyDown={tombolSiswa}
+            className="masukan"
+          />
+          {bukaDaftar && (
+            <ul
+              id="daftar-siswa"
+              role="listbox"
+              onMouseDown={(e) => e.preventDefault()}
+              className="absolute inset-x-0 top-full z-10 mt-1 max-h-60 overflow-auto rounded-md border border-garis bg-kertas py-1 text-sm text-tinta shadow-lg"
+            >
+              {pilihan.map((p, i) => (
+                <li
+                  key={p.id}
+                  role="option"
+                  aria-selected={p.id === siswaID}
+                  ref={(el) => {
+                    if (i === sorot) el?.scrollIntoView({ block: 'nearest' })
+                  }}
+                  onMouseMove={() => setSorot(i)}
+                  onClick={() => pilihSiswa(p)}
+                  className={`px-2 py-1.5 ${i === sorot ? 'bg-latar' : ''} ${p.id === SEMUA ? 'font-semibold' : ''}`}
+                >
+                  {p.teks}
+                </li>
+              ))}
+              {pilihan.length === 0 && (
+                <li className="px-2 py-1.5 text-redup">
+                  Siswa tidak ditemukan
+                </li>
+              )}
+            </ul>
+          )}
+        </div>
         <div className="label basis-45 flex-1">
           <label htmlFor="keterangan">Keterangan</label>
           <div className="flex gap-1.5">
             <select
-              onChange={(e) => pilih(e.target.value as Jenis)}
+              onChange={(e) => pilihJenis(e.target.value as Jenis)}
               value={jenis}
               className="masukan flex-none"
             >
@@ -163,14 +247,23 @@ function FormTagihan({ peubah }: Props) {
               type="date"
               value={tempo}
               onChange={(e) => gantiTempo(e.target.value)}
-              className="peer masukan w-full focus:text-tinta text-transparent"
+              className="peer masukan w-full focus:text-tinta text-transparent border-tinta"
             />
             <span className="pointer-events-none left-2 absolute inset-y-0 flex items-center peer-focus:hidden text-tintas">
               {tempo && tanggal(tempo)}
             </span>
           </span>
         </label>
-        <button className="tombol-utama">Simpan Iuran</button>
+        <button className="tombol-utama">
+          {siswaID === SEMUA
+            ? `Simpan untuk ${siswaAktif.length}`
+            : `Simpan Iuran`}
+        </button>
+        {pesan && (
+          <p role="status" className="basis-full text-hijau">
+            {pesan}
+          </p>
+        )}
         {(galat || galatMuat) && (
           <p role="alert" className="galat basis-full">
             {galat || galatMuat}

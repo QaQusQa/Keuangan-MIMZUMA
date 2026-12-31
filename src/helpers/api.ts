@@ -86,6 +86,8 @@ export type DetailTagihan = {
   pembayaran: Pembayaran[]
 }
 
+export type InputSemuaSiswa = Omit<InputTagihan, 'id' | 'siswa_id'>
+
 export type Pembayaran = {
   id: number
   tanggal: string
@@ -127,6 +129,8 @@ export const api = {
     invoke<DetailTagihan>('detail_tagihan', { id }),
   simpanPembayaran: (input: InputPembayaran) =>
     invoke<number>('simpan_pembayaran', { input }),
+  simpanKeSemuaSiswa: (input: InputSemuaSiswa) =>
+    invoke<number>('simpan_tagihan_semua_siswa', { input }),
   hapusPembayaran: (id: number) => invoke<void>('hapus_pembayaran', { id }),
   kalender: (bulan: String) => invoke<Acara[]>('kalender', { bulan }),
   imporDariExcel: async (file: File) =>
