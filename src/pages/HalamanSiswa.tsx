@@ -165,6 +165,7 @@ function HalamanSiswa({ versi, peubah }: Props) {
             </p>
           )}
         </div>
+        {/* ADD navigasi_halaman mirip di halamanLog */}
       </section>
     </>
   )

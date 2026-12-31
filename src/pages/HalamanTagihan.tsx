@@ -7,6 +7,11 @@ import AnalitikTagihan from '../components/Tagihan/AnalitikTagihan'
 
 type Props = { versi: number; peubah: () => void }
 
+const LABEL_KETERANGAN = {
+  bulanan: 'Infaq bulanan',
+  pembangunan: 'Infaq pembangunan'
+}
+
 function HalamanTagihan({ versi, peubah }: Props) {
   const [terpilih, setTerpilih] = useState<number | null>(null)
 
@@ -15,7 +20,11 @@ function HalamanTagihan({ versi, peubah }: Props) {
       <div className="flex h-full min-w-0 flex-1">
         <section className="isi">
           <FormTagihan peubah={peubah} />
-          <AnalitikTagihan versi={versi} />
+          <div className="grid grid-cols-3 gap-3">
+            <AnalitikTagihan versi={versi} keterangan="" />
+            <AnalitikTagihan versi={versi} keterangan="bulanan" />
+            <AnalitikTagihan versi={versi} keterangan="pembangunan" />
+          </div>
           <TabelTagihan
             versi={versi}
             terpilih={terpilih}

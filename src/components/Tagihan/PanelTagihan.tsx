@@ -37,11 +37,8 @@ function PanelTagihan({ id, versi, penutup, peubah }: Props) {
 
   const { data, galat } = useData(() => api.detailTagihan(id), [id, versi])
 
-  //   const dibayar = data?.tagihan.nominal_final - data?.tagihan.sisa
-  //   const persentase =
-  //     data?.tagihan.nominal_final > 0
-  //       ? Math.floor((dibayar / data?.tagihan.nominal_final) * 100)
-  //       : 100
+  //  FIXME status langsung lunas kalo nominal kosong dan  tombol sisa ditekan
+  // TODO hurufnya dibesarin
 
   function edit(p: Pembayaran) {
     setDiedit(p.id)

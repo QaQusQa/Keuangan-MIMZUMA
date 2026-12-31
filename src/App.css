@@ -14,7 +14,8 @@
   --merah: #a92a20;
   --merah-muda: #fbe7e4;
   --biru: #1e1b8c;
-  --biru-muda: #1f5a92;
+  --biru-muda: #0101f5;
+  --cream: #ece9a8;
   color: var(--tinta);
   background: var(--latar);
 }
@@ -33,6 +34,7 @@
   --color-merah-muda: var(--merah-muda);
   --color-biru: var(--biru);
   --color-biru-muda: var(--biru-muda);
+  --color-cream: var(--cream);
 }
 
 @layer base {
