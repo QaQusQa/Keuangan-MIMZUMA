@@ -426,7 +426,7 @@ pub fn hapus_tagihan(db: &Connection, id: i64) -> Hasil<()> {
     match db.execute("DELETE FROM Tagihan WHERE id = ?1", [id]) {
         Ok(n) => cek_baris_db(n),
         Err(e) if e.sqlite_error_code() == Some(rusqlite::ErrorCode::ConstraintViolation) => {
-            Err("Tagihan sudah punya pembayaran, hapus pembayarannya dulu".into())
+            Err("Iuran sudah punya pembayaran, hapus pembayarannya dulu".into())
         }
         Err(e) => Err(galat(e)),
     }

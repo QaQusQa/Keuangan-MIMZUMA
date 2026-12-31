@@ -122,7 +122,7 @@ function HalamanLog({ versi }: Props) {
                     <span className={`${WARNA_AKSI[b.aksi]} font-semibold`}>
                       {b.aksi}
                     </span>{' '}
-                    {b.tabel}
+                    {b.tabel === 'Tagihan' ? 'Iuran' : b.tabel}
                   </td>
                   <td className="whitespace-nowrap">
                     {JSON.parse((b.data_baru ?? b.data_lama)!).siswa}

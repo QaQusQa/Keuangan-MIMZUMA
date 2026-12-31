@@ -108,7 +108,7 @@ function FormTagihan({ peubah }: Props) {
             </span>
           </span>
         </label>
-        <button className="tombol-utama">Simpan Tagihan</button>
+        <button className="tombol-utama">Simpan Iuran</button>
         {(galat || galatMuat) && (
           <p role="alert" className="galat basis-full">
             {galat || galatMuat}

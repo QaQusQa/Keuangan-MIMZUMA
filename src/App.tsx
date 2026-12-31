@@ -8,7 +8,7 @@ import HalamanKalender from './pages/HalamanKalender'
 import PanelTagihan from './components/Tagihan/PanelTagihan'
 
 const MENU = {
-  tagihan: 'Tagihan',
+  tagihan: 'Rekap Iuran',
   kalender: 'Kalender',
   siswa: 'Siswa',
   log: 'Log'

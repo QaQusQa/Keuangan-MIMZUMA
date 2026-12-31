@@ -177,8 +177,8 @@ function TabelTagihan({ versi, terpilih, setTerpilih, peubah }: Props) {
         {data?.jumlah === 0 && (
           <p className="kosong">
             {filter.cari || filter.status
-              ? 'Tidak ada tagihan yang cocok'
-              : 'Belum ada tagihan '}
+              ? 'Tidak ada iuran yang cocok'
+              : 'Belum ada iuran '}
           </p>
         )}
       </div>
