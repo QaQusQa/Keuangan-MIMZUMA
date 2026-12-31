@@ -56,6 +56,13 @@ pub struct InputTagihan {
     jatuh_tempo: String,
 }
 
+#[derive(Deserialize)]
+pub struct InputTagihanSemua {
+    keterangan: String,
+    nominal_final: i64,
+    jatuh_tempo: String,
+}
+
 #[derive(Serialize)]
 pub struct DaftarTagihan {
     baris: Vec<Tagihan>,
@@ -430,6 +437,21 @@ pub fn hapus_tagihan(db: &Connection, id: i64) -> Hasil<()> {
         }
         Err(e) => Err(galat(e)),
     }
+}
+
+pub fn simpan_tagihan_semua_siswa(db: &Connection, t: &InputTagihanSemua) -> Hasil<usize> {
+    let keterangan = data_wajib(&t.keterangan, "Keterangan")?;
+    cek_nominal(t.nominal_final)?;
+    cek_tanggal(db, &t.jatuh_tempo, true)?;
+
+    let n = db.execute("INSERT INTO Tagihan(siswa_id, keterangan, nominal_final, jatuh_tempo) SELECT s.id, ?1, ?2, ?3 FROM Siswa s WHERE s.status_aktif = 1 AND NOT EXISTS (
+    SELECT 1 FROM Tagihan t WHERE t.siswa_id = s.id AND KETERANGAN = ?1 COLLATE NOCASE AND substr(t.jatuh_tempo, 1, 7) = substr(?3, 1, 7)
+    )", params![keterangan, t.nominal_final, t.jatuh_tempo]).map_err(galat)?;
+
+    if n == 0 {
+        return Err("Semua siswa aktif sudah punya iuran ini".into());
+    }
+    Ok(n)
 }
 
 // Punya pembayaran

@@ -54,7 +54,12 @@ fn simpan_tagihan(db: State<Db>, input: InputTagihan) -> Hasil<i64> {
 }
 
 #[tauri::command(async)]
-fn hapus_tagihan(db: State<Db>, id : i64) -> Hasil<()> {
+fn simpan_tagihan_semua_siswa(db: State<Db>, input: InputTagihanSemua) -> Hasil<usize> {
+    db::simpan_tagihan_semua_siswa(&db.ambil(), &input)
+}
+
+#[tauri::command(async)]
+fn hapus_tagihan(db: State<Db>, id: i64) -> Hasil<()> {
     db::hapus_tagihan(&db.ambil(), id)
 }
 
@@ -78,10 +83,10 @@ fn kalender(db: State<Db>, bulan: String) -> Hasil<Vec<Acara>> {
     db::kalender(&db.ambil(), &bulan)
 }
 
-#[tauri::command(async)] 
-fn impor_dari_excel(db : State<Db>, isi: Vec<u8>) -> Hasil<usize> {
+#[tauri::command(async)]
+fn impor_dari_excel(db: State<Db>, isi: Vec<u8>) -> Hasil<usize> {
     db::impor_dari_excel(&mut db.0.lock().unwrap(), &isi)
-} 
+}
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -106,6 +111,7 @@ pub fn run() {
             daftar_log,
             daftar_tagihan,
             simpan_tagihan,
+            simpan_tagihan_semua_siswa,
             hapus_tagihan,
             detail_tagihan,
             simpan_pembayaran,
