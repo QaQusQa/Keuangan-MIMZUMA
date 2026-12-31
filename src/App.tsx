@@ -8,7 +8,7 @@ import HalamanKalender from './pages/HalamanKalender'
 import PanelTagihan from './components/Tagihan/PanelTagihan'
 
 const MENU = {
-  tagihan: 'Rekap Iuran',
+  tagihan: 'Infaq',
   kalender: 'Kalender',
   siswa: 'Siswa',
   log: 'Log'
@@ -30,7 +30,7 @@ function App() {
           <img
             src="/logo-mimzuma.svg"
             alt="Logo Mimzuma"
-            className=" mx-auto mb-2 size-30 object-contain"
+            className=" mx-auto mb-2 size-100 object-contain"
           />
           <strong className="px-4 pb-3.5 text-xl">
             Keuangan MI Muhammadiyah Sumampir

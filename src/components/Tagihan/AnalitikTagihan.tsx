@@ -10,6 +10,7 @@ function AnalitikTagihan({ versi }: Props) {
       api.daftarTagihan({
         cari: '',
         status: '',
+        keterangan: '',
         urut: 'jatuh_tempo',
         menurun: true,
         halaman: 0

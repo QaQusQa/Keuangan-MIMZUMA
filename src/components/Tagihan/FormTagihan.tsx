@@ -14,22 +14,22 @@ type Props = { peubah: () => void }
 
 const SEMUA = 'semua'
 
-const IURAN_TETAP = {
+const INFAQ_TETAP = {
   bulanan: {
     nominal: '50000',
-    label: 'Iuran bulanan',
-    keterangan: (d: Date) => `Iuran bulanan ${bulanTahun.format(d)}`,
+    label: 'Infaq bulanan',
+    keterangan: (d: Date) => `Infaq bulanan ${bulanTahun.format(d)}`,
     batas: (d: Date) => new Date(d.getFullYear(), d.getMonth() + 1, 0)
   },
   pembangunan: {
     nominal: '500000',
-    label: 'Iuran pembangunan',
-    keterangan: (d: Date) => `Iuran pembangunan ${d.getFullYear()}`,
+    label: 'Infaq pembangunan',
+    keterangan: (d: Date) => `Infaq pembangunan ${d.getFullYear()}`,
     batas: (d: Date) => new Date(d.getFullYear(), 11, 31)
   }
 }
 
-type Jenis = keyof typeof IURAN_TETAP | ''
+type Jenis = keyof typeof INFAQ_TETAP | ''
 
 function FormTagihan({ peubah }: Props) {
   const [galat, setGalat] = useState('')
@@ -68,7 +68,7 @@ function FormTagihan({ peubah }: Props) {
         const proses = await api.simpanKeSemuaSiswa(isi)
         const dilewati = siswaAktif.length - proses
         setPesan(
-          `Iuran dibuat untuk ${proses} siswa siswi` +
+          `Infaq dibuat untuk ${proses} siswa siswi` +
             (dilewati > 0 ? `, ${dilewati} dilewati karena sudah punya` : '')
         )
       } else {
@@ -96,7 +96,7 @@ function FormTagihan({ peubah }: Props) {
   function gantiTempo(iso: string) {
     setTempo(iso)
     if (jenis !== '' && iso !== '')
-      setKeterangan(IURAN_TETAP[jenis].keterangan(new Date(iso + 'T00:00')))
+      setKeterangan(INFAQ_TETAP[jenis].keterangan(new Date(iso + 'T00:00')))
   }
 
   function pilihJenis(j: Jenis) {
@@ -108,11 +108,11 @@ function FormTagihan({ peubah }: Props) {
       return
     }
 
-    const iuran = IURAN_TETAP[j]
-    const batas = iuran.batas(new Date())
+    const infaq = INFAQ_TETAP[j]
+    const batas = infaq.batas(new Date())
 
-    setKeterangan(iuran.keterangan(batas))
-    setNominal(iuran.nominal)
+    setKeterangan(infaq.keterangan(batas))
+    setNominal(infaq.nominal)
     setTempo(ubahTanggalLokal(batas))
   }
 
@@ -214,7 +214,7 @@ function FormTagihan({ peubah }: Props) {
               className="masukan flex-none"
             >
               <option value="">Ketik sendiri</option>
-              {Object.entries(IURAN_TETAP).map(([k, v]) => (
+              {Object.entries(INFAQ_TETAP).map(([k, v]) => (
                 <option value={k} key={k}>
                   {v.label}
                 </option>
@@ -257,7 +257,7 @@ function FormTagihan({ peubah }: Props) {
         <button className="tombol-utama">
           {siswaID === SEMUA
             ? `Simpan untuk ${siswaAktif.length}`
-            : `Simpan Iuran`}
+            : `Simpan Infaq`}
         </button>
         {pesan && (
           <p role="status" className="basis-full text-hijau">

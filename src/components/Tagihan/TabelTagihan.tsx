@@ -21,10 +21,16 @@ const LABEL_STATUS = {
   keringanan: 'Keringanan'
 }
 
+const LABEL_KETERANGAN = {
+  'Infaq Pembangunan': 'Infaq pembangunan',
+  'Infaq Bulanan': 'Infaq bulanan'
+}
+
 function TabelTagihan({ versi, terpilih, setTerpilih, peubah }: Props) {
   const [filter, setFilter] = useState<FilterTagihan>({
     cari: '',
     status: '',
+    keterangan: '',
     urut: 'kelas',
     menurun: true,
     halaman: 0
@@ -82,6 +88,20 @@ function TabelTagihan({ versi, terpilih, setTerpilih, peubah }: Props) {
             </option>
           ))}
         </select>
+        <select
+          value={filter.keterangan}
+          onChange={(e) => {
+            saring({ keterangan: e.target.value })
+          }}
+          className="masukan"
+        >
+          <option value="">Semua Infaq</option>
+          {Object.entries(LABEL_KETERANGAN).map(([nilai, label]) => (
+            <option key={nilai} value={nilai}>
+              {label}
+            </option>
+          ))}
+        </select>
       </div>
 
       {galat && (
@@ -99,7 +119,7 @@ function TabelTagihan({ versi, terpilih, setTerpilih, peubah }: Props) {
               <tr>
                 <th>Nama</th>
                 <th>Keterangan</th>
-                <th>Jatuh Tempo</th>
+                {/* <th>Jatuh Tempo</th> */}
                 <th className="angka">Nominal</th>
                 <th className="angka">Dibayar</th>
                 <th className="angka">Sisa</th>
@@ -129,13 +149,13 @@ function TabelTagihan({ versi, terpilih, setTerpilih, peubah }: Props) {
                     tampil={b.keterangan}
                     penyimpan={(keterangan) => ubah(b, { keterangan })}
                   />
-                  <EditSel
+                  {/* <EditSel
                     label="Jatuh Tempo"
                     awal={tanggal(b.jatuh_tempo)}
                     tampil={tanggal(b.jatuh_tempo)}
                     tipe="date"
                     penyimpan={(jatuh_tempo) => ubah(b, { jatuh_tempo })}
-                  />
+                  /> */}
                   <EditSel
                     label="Nominal Final"
                     awal={ubahKeRupiah(b.nominal_final)}
@@ -177,8 +197,8 @@ function TabelTagihan({ versi, terpilih, setTerpilih, peubah }: Props) {
         {data?.jumlah === 0 && (
           <p className="kosong">
             {filter.cari || filter.status
-              ? 'Tidak ada iuran yang cocok'
-              : 'Belum ada iuran '}
+              ? 'Tidak ada infaq yang cocok'
+              : 'Belum ada infaq '}
           </p>
         )}
       </div>

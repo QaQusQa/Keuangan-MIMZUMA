@@ -47,6 +47,7 @@ fn cari(status: &str, teks: &str) -> FilterTagihan {
     FilterTagihan {
         cari: teks.into(),
         status: status.into(),
+        keterangan: teks.into(),
         urut: "sisa".into(),
         menurun: true,
         halaman: 0,

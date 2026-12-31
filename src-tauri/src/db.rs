@@ -75,6 +75,7 @@ pub struct DaftarTagihan {
 #[derive(Deserialize)]
 pub struct FilterTagihan {
     cari: String,
+    keterangan: String,
     status: String,
     urut: String,
     menurun: bool,
@@ -341,7 +342,7 @@ fn baca_tagihan(r: &Row) -> rusqlite::Result<Tagihan> {
 }
 
 pub fn daftar_tagihan(db: &Connection, f: &FilterTagihan) -> Hasil<DaftarTagihan> {
-    const SARING: &str = "FROM ringkasan_tagihan WHERE (nama LIKE ?1 OR kelas LIKE ?1 OR keterangan LIKE ?1) AND (?2 = '' OR status = ?2)";
+    const SARING: &str = "FROM ringkasan_tagihan WHERE (nama LIKE ?1 OR kelas LIKE ?1 OR keterangan LIKE ?1) AND (?2 = '' OR status = ?2) AND keterangan LIKE ?3";
     let urut = match f.urut.as_str() {
         "kelas" => "kelas COLLATE NOCASE, nama COLLATE NOCASE, jatuh_tempo",
         "nama" => "nama COLLATE NOCASE",
@@ -352,13 +353,15 @@ pub fn daftar_tagihan(db: &Connection, f: &FilterTagihan) -> Hasil<DaftarTagihan
     };
     let arah = if f.menurun { "DESC" } else { "ASC" };
     let cari = cek_pola(&f.cari);
+    let keterangan = cek_pola(&f.keterangan);
 
     let baris = cek_full_tabel(
         db,
-        &format!("SELECT {TAGIHAN} {SARING} ORDER BY {urut} {arah}, id {arah} LIMIT ?3 OFFSET ?4"),
+        &format!("SELECT {TAGIHAN} {SARING} ORDER BY {urut} {arah}, id {arah} LIMIT ?4 OFFSET ?5"),
         params![
             cari,
             f.status,
+            keterangan,
             PER_HALAMAN,
             f.halaman.max(0).saturating_mul(PER_HALAMAN)
         ],
@@ -369,7 +372,7 @@ pub fn daftar_tagihan(db: &Connection, f: &FilterTagihan) -> Hasil<DaftarTagihan
             "SELECT COUNT(*), COALESCE(SUM(nominal_final), 0), COALESCE(SUM(dibayar), 0) {SARING}"
         ))
         .and_then(|mut s| {
-            s.query_row(params![cari, f.status], |r| {
+            s.query_row(params![cari, f.status, keterangan], |r| {
                 Ok((r.get(0)?, r.get(1)?, r.get(2)?))
             })
         })
@@ -434,7 +437,7 @@ pub fn hapus_tagihan(db: &Connection, id: i64) -> Hasil<()> {
     match db.execute("DELETE FROM Tagihan WHERE id = ?1", [id]) {
         Ok(n) => cek_baris_db(n),
         Err(e) if e.sqlite_error_code() == Some(rusqlite::ErrorCode::ConstraintViolation) => {
-            Err("Iuran sudah punya pembayaran, hapus pembayarannya dulu".into())
+            Err("Infaq sudah punya pembayaran, hapus pembayarannya dulu".into())
         }
         Err(e) => Err(galat(e)),
     }
@@ -450,7 +453,7 @@ pub fn simpan_tagihan_semua_siswa(db: &Connection, t: &InputTagihanSemua) -> Has
     )", params![keterangan, t.nominal_final, t.jatuh_tempo]).map_err(galat)?;
 
     if n == 0 {
-        return Err("Semua siswa aktif sudah punya iuran ini".into());
+        return Err("Semua siswa aktif sudah punya infaq ini".into());
     }
     Ok(n)
 }

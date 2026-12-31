@@ -68,6 +68,7 @@ export type KolomUrut =
 
 export type FilterTagihan = {
   cari: string
+  keterangan : string
   status: string
   urut: KolomUrut
   menurun: boolean
