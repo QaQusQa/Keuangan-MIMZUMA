@@ -64,7 +64,7 @@ function AnalitikTagihan({ versi }: Props) {
           <div>
             <dt className="flex items-center text-redup gap-1.5">
               <span className="size-3 rounded-sm bg-biru" />
-              Terbayar {persentase} %
+              Terbayar {Math.floor(persentase)} %
             </dt>
             <dd className="text-xl font-semibold">{ubahKeRupiah(dibayar)}</dd>
           </div>

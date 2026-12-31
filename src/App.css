@@ -139,7 +139,7 @@
     @apply bg-kuning-muda;
   }
   .status-dicicil {
-    @apply bg-biru-muda;
+    @apply bg-biru-muda text-biru;
   }
   .status-lunas {
     @apply bg-hijau-muda;
