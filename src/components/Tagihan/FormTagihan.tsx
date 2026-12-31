@@ -1,7 +1,12 @@
 import { useState, type SubmitEvent } from 'react'
 
 import { api } from '../../helpers/api'
-import { bacaDariRupiah, ubahTanggalLokal, ketikNominal } from '../../helpers/format'
+import {
+  bacaDariRupiah,
+  ubahTanggalLokal,
+  ketikNominal,
+  tanggal
+} from '../../helpers/format'
 import { useData } from '../../hooks/useData'
 
 type Props = { peubah: () => void }
@@ -91,12 +96,17 @@ function FormTagihan({ peubah }: Props) {
         </label>
         <label className="label basis-38">
           Jatuh Tempo
-          <input
-            type="date"
-            value={tempo}
-            onChange={(e) => setTempo(e.target.value)}
-            className="masukan"
-          />
+          <span className="relative">
+            <input
+              type="date"
+              value={tempo}
+              onChange={(e) => setTempo(e.target.value)}
+              className="peer masukan w-full focus:text-tinta text-transparent"
+            />
+            <span className="left-2 absolute inset-y-0 flex items-center peer-focus:hidden text-tinta">
+              {tempo && tanggal(tempo)}
+            </span>
+          </span>
         </label>
         <button className="tombol-utama">Simpan Tagihan</button>
         {(galat || galatMuat) && (
