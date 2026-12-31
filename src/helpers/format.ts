@@ -4,6 +4,12 @@ const tanggalPendek = new Intl.DateTimeFormat('id-ID', {
   month: 'short',
   year: 'numeric'
 })
+
+const bulanTahun = new Intl.DateTimeFormat('id-ID', {
+  month: 'long',
+  year: 'numeric'
+})
+
 const waktuLengkap = new Intl.DateTimeFormat('id-ID', {
   dateStyle: 'medium',
   timeStyle: 'short'
@@ -30,4 +36,12 @@ function ketikNominal(teks: string): string {
 const tanggal = (iso: string) => tanggalPendek.format(new Date(iso + 'T00:00'))
 const waktu = (iso: string) => waktuLengkap.format(new Date(iso))
 
-export { ubahKeRupiah, ubahTanggalLokal, bacaDariRupiah, ketikNominal, tanggal, waktu }
+export {
+  ubahKeRupiah,
+  ubahTanggalLokal,
+  bacaDariRupiah,
+  ketikNominal,
+  bulanTahun,
+  tanggal,
+  waktu
+}
